@@ -556,7 +556,7 @@ data:
                   },
                   "disableTextWrap": false,
                   "editorMode": "builder",
-                  "expr": "prowlarr_application_sync_level_total{job=\"scraparr\", alias=\"$prowlarr\"}",
+                  "expr": "prowlarr_application_sync_level_total{job=\"$job\", alias=\"$prowlarr\"}",
                   "fullMetaSearch": false,
                   "includeNullMetadata": true,
                   "legendFormat": "__auto",
