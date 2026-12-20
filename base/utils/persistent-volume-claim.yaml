@@ -29,6 +29,21 @@ spec:
       storage: 5Gi
 
 ---
+# PVC for Immich server cache
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: immich-server-cache-pvc
+  namespace: utils
+spec:
+  storageClassName: local-path-utils
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi
+
+---
 # PVC for Immich Machine Learning cache
 apiVersion: v1
 kind: PersistentVolumeClaim
