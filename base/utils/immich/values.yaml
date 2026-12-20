@@ -36,6 +36,13 @@ valkey:
       storageClass: local-path-utils
 
 server:
+  persistence:
+    cache:
+      enabled: true
+      type: persistentVolumeClaim
+      existingClaim: immich-server-cache-pvc
+      globalMounts:
+        - path: /cache
   serviceMonitor:
     main:
       labels:
