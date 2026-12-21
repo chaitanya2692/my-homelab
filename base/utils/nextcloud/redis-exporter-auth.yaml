@@ -1,0 +1,17 @@
+---
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  annotations:
+    sealedsecrets.bitnami.com/cluster-wide: "true"
+  name: redis-exporter-auth
+  namespace: utils
+spec:
+  encryptedData:
+    passwords.json: AgBWAI5Aa2tz+S6xlEUr4BC2Nrodwwdkp+bU037uAmHs+lE10d8JhSVj7t6nHImtzcg8W+VYm4EkSufWgsgQVoKW4ekaXXWvjH5jA+OcEfPCbUgijCibFq1t5V0aAsOybYbKQGx5e5pVSzt4s4eG9tSy95sPM/de2bQ4/zRy+y0w0HAyPdVqkQi9pLe32XByL4yys8l8ARIzEuaTpILcZEFG9Hi4o952ctnfU6dpyCSQqW26BP7M9x/723b74Eaay7al48ApEs/CW8W3pRA75BQrX4ZtzVQgZLq7c+0ZYov/A6On5Tou0i6v2aaG5tqBa3SGVx0aMKWIilPSX1MdSrYoqHyl0iQEgmxF2xRj+C67gxLSGaOYhXzmGUy2Ruqg6mkVNeXONyA0CO2yJA93f5PLOEFjlD+8ZeGCh0zs+Y10tgEPpWsx20tftdpuw8dzwvqudtpqewqTO7POoLhUo/XGXP54+2mm+Bnen5LA7fjGNJ1YPuduTPyRMrSEXVCBbu8I0XUE6x+uBdZcGRU8a+ssYg9HZ4fiDlaY8f/SUHvUT9dhdLxoCgBaSAlztWXYG/L+cke+yNafHPkRNyvLo5tXC3eXiXg6CDeZOGvOhyNiNCVQilXBKO5pZ/d9xNtWcERHtGlV0sDDZ2lobCy9Yz/2BkBQ6CDFSTWUFPhC7gaH3lCfwYXCYdAyARfpPKLUwSpvkGiAx4ysbmJNrchyoojeT9Hg8ndCaAB8hm/pjz0XcGZxsZN/S9R8CO3n6Yv+7jyqiDuFajbXcljkW5RRcWpClUf0jldRss4Vv5Mbi6FJ
+  template:
+    metadata:
+      annotations:
+        sealedsecrets.bitnami.com/cluster-wide: "true"
+      name: redis-exporter-auth
+      namespace: utils

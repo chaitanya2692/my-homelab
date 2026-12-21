@@ -13,6 +13,8 @@ resources:
   - redis-deployment.yaml
   - redis-service.yaml
   - podmonitor.yaml
+  - servicemonitor.yaml
+  - redis-exporter-auth.yaml
   - middleware.yaml
 
 generatorOptions:

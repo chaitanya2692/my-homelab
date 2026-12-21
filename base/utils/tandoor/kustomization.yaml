@@ -7,6 +7,7 @@ namespace: utils
 resources:
   - deployment.yaml
   - service.yaml
+  - servicemonitor.yaml
   - postgres-cluster.yaml
   - configmap.yaml
   - secrets.yaml

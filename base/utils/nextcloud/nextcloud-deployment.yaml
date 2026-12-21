@@ -12,6 +12,8 @@ spec:
       run: nextcloud
   template:
     metadata:
+      annotations:
+        configmap.revision: openmetrics
       labels:
         run: nextcloud
     spec:

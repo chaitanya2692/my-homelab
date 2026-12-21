@@ -188,6 +188,8 @@ spec:
                   key: secret-key
             - name: GUNICORN_MEDIA
               value: "0"
+            - name: ENABLE_METRICS
+              value: "1"
             - name: DB_ENGINE
               value: django.db.backends.postgresql
             - name: POSTGRES_HOST
