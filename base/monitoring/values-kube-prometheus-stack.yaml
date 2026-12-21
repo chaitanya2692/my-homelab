@@ -162,11 +162,14 @@ kubeApiServer:
 kubelet:
   enabled: true
   serviceMonitor:
-    metricRelabelings:
+    relabelings:
       - action: replace
         sourceLabels:
-          - node
-        targetLabel: instance
+          - __metrics_path__
+        targetLabel: metrics_path
+      - action: replace
+        targetLabel: cluster
+        replacement: default
 
 kubeControllerManager:
   enabled: true

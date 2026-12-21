@@ -7,3 +7,4 @@ resources:
   - htpc-dashboard-cm.yaml
   - k8s-dashboard-cm.yaml
   - scraparr-dashboard-cm.yaml
+  - redis-dashboard-cm.yaml
