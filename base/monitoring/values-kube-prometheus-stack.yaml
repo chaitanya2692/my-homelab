@@ -57,9 +57,9 @@ prometheus:
           - source_labels: [__meta_kubernetes_pod_container_init]
             action: drop
             regex: "true"
-          - source_labels: [__meta_kubernetes_pod_container_port_number]
+          - source_labels: [__meta_kubernetes_pod_container_port_name]
             action: keep
-            regex: .+
+            regex: metrics
           - source_labels: [__meta_kubernetes_namespace]
             target_label: namespace
           - source_labels: [__meta_kubernetes_pod_name]
@@ -168,13 +168,7 @@ kubeDns:
   enabled: false
 
 kubeEtcd:
-  enabled: true
-  endpoints:
-    - 192.168.1.75
-  service:
-    enabled: true
-    port: 2381
-    targetPort: 2381
+  enabled: false
 
 kubeScheduler:
   enabled: true
