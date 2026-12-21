@@ -61,7 +61,7 @@ spec:
         - name: exporter-auth
           secret:
             secretName: redis-exporter-auth
-            defaultMode: 0400
+            defaultMode: 0444
             items:
               - key: passwords.json
                 path: passwords.json
