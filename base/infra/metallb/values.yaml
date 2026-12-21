@@ -1,7 +1,19 @@
-# MetalLB Helm chart values
-# frr-k8s is the default BGP backend in v0.16.0
-# prometheus.serviceMonitor must be explicitly set to avoid nil pointer in chart template
+---
+prometheus:
+  namespace: monitoring
+  serviceAccount: kube-prometheus-stack-prometheus
+  serviceMonitor:
+    enabled: true
+    controller:
+      additionalLabels:
+        release: kube-prometheus-stack
+    speaker:
+      additionalLabels:
+        release: kube-prometheus-stack
+
 frr-k8s:
   prometheus:
     serviceMonitor:
-      enabled: false
+      enabled: true
+      additionalLabels:
+        release: kube-prometheus-stack
