@@ -18,14 +18,14 @@ KUBECONFORM_FLAGS="-skip=Secret"
 KUBECONFORM_CONFIG="-strict -ignore-missing-schemas -verbose"
 
 echo "INFO - Validating YAML files"
-find . -type f -name '*.yaml' -print0 | while IFS= read -r -d $'\0' file;
+find . -type f -name '*.yaml' ! -path '*/charts/*' -print0 | while IFS= read -r -d $'\0' file;
 do
   echo "INFO - Validating $file"
   yq e 'true' "$file" > /dev/null
 done
 
 echo "INFO - Validating Kubernetes manifests"
-find . -type f -name '*.yaml' ! -name '*values*.yaml' ! -name '.pre-commit-config.yaml' ! -name '.markdownlint-cli2.yaml' -print0 | while IFS= read -r -d $'\0' file; do
+find . -type f -name '*.yaml' ! -path '*/charts/*' ! -name '*values*.yaml' ! -name '.pre-commit-config.yaml' ! -name '.markdownlint-cli2.yaml' -print0 | while IFS= read -r -d $'\0' file; do
   kubeconform ${KUBECONFORM_FLAGS} ${KUBECONFORM_CONFIG} "${file}"
 done
 
@@ -37,4 +37,4 @@ find . -type f -name ${KUSTOMIZE_CONFIG} -print0 | while IFS= read -r -d $'\0' f
 done
 
 # Code cleanup
-find "$PWD" -maxdepth 3 -type d -name 'charts' -exec rm -rf {} \;
+find "$PWD" -maxdepth 4 -type d -name 'charts' -prune -exec rm -rf -- {} +
