@@ -33,7 +33,6 @@ valkey:
     data:
       type: persistentVolumeClaim
       existingClaim: immich-valkey-pvc
-      storageClass: local-path-utils
 
 server:
   persistence:
@@ -53,4 +52,3 @@ machine-learning:
     cache:
       type: persistentVolumeClaim
       existingClaim: immich-ml-cache-pvc
-      storageClass: local-path-utils
