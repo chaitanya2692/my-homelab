@@ -1,6 +1,14 @@
 ---
 namespaceOverride: infra
 
+resources:
+  requests:
+    cpu: 50m
+    memory: 96Mi
+  limits:
+    cpu: "1"
+    memory: 256Mi
+
 global:
   checkNewVersion: false
 

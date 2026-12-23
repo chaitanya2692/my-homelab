@@ -109,11 +109,11 @@ spec:
               protocol: TCP
           resources:
             requests:
-              cpu: 100m
-              memory: 64Mi
+              cpu: 10m
+              memory: 16Mi
             limits:
-              cpu: 700m
-              memory: 128Mi
+              cpu: 250m
+              memory: 64Mi
           volumeMounts:
             - name: data
               mountPath: /media
@@ -166,7 +166,7 @@ spec:
             initialDelaySeconds: 30
           resources:
             requests:
-              cpu: 500m
+              cpu: 50m
               memory: 350Mi
             limits:
               cpu: 1000m

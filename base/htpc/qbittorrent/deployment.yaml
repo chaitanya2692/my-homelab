@@ -23,6 +23,13 @@ spec:
         fsGroup: 1000
       initContainers:
         - name: fix-permissions
+          resources:
+            requests:
+              memory: "16Mi"
+              cpu: "10m"
+            limits:
+              memory: "64Mi"
+              cpu: "250m"
           image: busybox:1.38.0
           securityContext:
             runAsUser: 0
@@ -78,7 +85,7 @@ spec:
               mountPath: /gluetun
           resources:
             requests:
-              memory: "64Mi"
+              memory: "160Mi"
               cpu: "25m"
             limits:
               memory: "256Mi"
@@ -110,11 +117,11 @@ spec:
               subPath: data
           resources:
             requests:
-              memory: "256Mi"
+              memory: "384Mi"
               cpu: "100m"
             limits:
               memory: "1Gi"
-              cpu: "2"
+              cpu: "1"
       dnsConfig:
         options:
           - name: ndots

@@ -1,1 +1,9 @@
 fullnameOverride: sealed-secrets-controller
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 48Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi
