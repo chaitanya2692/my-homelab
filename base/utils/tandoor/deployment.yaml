@@ -136,6 +136,8 @@ spec:
             - /opt/recipes/venv/bin/gunicorn
             - -b
             - :8080
+            - --control-socket
+            - /tmp/tandoor-gunicorn.ctl
             - --access-logfile
             - "-"
             - --error-logfile
