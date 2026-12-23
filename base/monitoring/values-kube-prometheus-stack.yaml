@@ -45,7 +45,8 @@ prometheus:
     serviceMonitorSelectorNilUsesHelmValues: false
     podMonitorSelectorNilUsesHelmValues: false
     probeSelectorNilUsesHelmValues: false
-    retention: 7d
+    retention: 0s
+    retentionSize: 10GB
     additionalScrapeConfigs:
       - job_name: kubernetes-pods
         kubernetes_sd_configs:
