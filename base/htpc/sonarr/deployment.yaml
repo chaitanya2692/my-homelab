@@ -44,7 +44,7 @@ spec:
               value: "CET"
           resources:
             requests:
-              memory: "200Mi"
+              memory: "250Mi"
               cpu: "75m"
             limits:
               memory: "600Mi"

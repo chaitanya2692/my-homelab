@@ -73,10 +73,10 @@ spec:
               readOnly: true
           resources:
             requests:
-              memory: "128Mi"
+              memory: "256Mi"
               cpu: "500m"
             limits:
-              memory: "256Mi"
+              memory: "512Mi"
               cpu: "1000m"
       volumes:
         - name: config

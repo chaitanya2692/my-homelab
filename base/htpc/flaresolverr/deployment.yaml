@@ -48,8 +48,8 @@ spec:
               subPath: flaresolverr
           resources:
             requests:
-              memory: "1Gi"
-              cpu: "200m"
+              memory: "1536Mi"
+              cpu: "800m"
             limits:
               memory: "2Gi"
               cpu: "1000m"
