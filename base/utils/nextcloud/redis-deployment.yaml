@@ -33,35 +33,7 @@ spec:
             limits:
               memory: "64Mi"
               cpu: "100m"
-        - name: redis-exporter
-          image: oliver006/redis_exporter:v1.100.0
-          args:
-            - --redis.password-file=/etc/redis-exporter/passwords.json
-          env:
-            - name: REDIS_ADDR
-              value: "redis://localhost:6379"
-          ports:
-            - containerPort: 9121
-              name: metrics
-          volumeMounts:
-            - name: exporter-auth
-              mountPath: /etc/redis-exporter
-              readOnly: true
-          resources:
-            requests:
-              cpu: 10m
-              memory: 32Mi
-            limits:
-              cpu: 300m
-              memory: 64Mi
       volumes:
         - name: nextcloud-data
           persistentVolumeClaim:
             claimName: nextcloud-redis-pvc
-        - name: exporter-auth
-          secret:
-            secretName: redis-exporter-auth
-            defaultMode: 0444
-            items:
-              - key: passwords.json
-                path: passwords.json

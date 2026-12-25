@@ -3277,12 +3277,6 @@ spec:
         - podSelector:
             matchLabels:
               app.kubernetes.io/name: argocd-application-controller
-        - namespaceSelector:
-            matchLabels:
-              kubernetes.io/metadata.name: utils
-          podSelector:
-            matchLabels:
-              run: redis
       ports:
         - port: 6379
           protocol: TCP

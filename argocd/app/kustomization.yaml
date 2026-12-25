@@ -139,3 +139,18 @@ patches:
                   limits:
                     cpu: 250m
                     memory: 256Mi
+  - target:
+      group: networking.k8s.io
+      version: v1
+      kind: NetworkPolicy
+      name: argocd-redis-network-policy
+    patch: |-
+      - op: add
+        path: /spec/ingress/0/from/-
+        value:
+          namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: utils
+          podSelector:
+            matchLabels:
+              run: redis-exporter

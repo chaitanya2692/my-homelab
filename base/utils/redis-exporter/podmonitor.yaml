@@ -8,7 +8,7 @@ metadata:
 spec:
   selector:
     matchLabels:
-      run: redis
+      run: redis-exporter
   podMetricsEndpoints:
     - port: metrics
       path: /scrape
