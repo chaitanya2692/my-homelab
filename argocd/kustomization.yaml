@@ -27,3 +27,18 @@ patches:
     patch: |-
       - op: remove
         path: /spec/selector/matchLabels/app.kubernetes.io~1instance
+  # Server-side apply merges containers by name. Keep the existing identities.
+  - target:
+      kind: Deployment
+      name: argocd-dex-server
+    patch: |-
+      - op: replace
+        path: /spec/template/spec/containers/0/name
+        value: dex
+  - target:
+      kind: Deployment|StatefulSet
+      name: argocd-(application-controller|applicationset-controller|notifications-controller|repo-server|server)
+    patch: |-
+      - op: copy
+        from: /metadata/name
+        path: /spec/template/spec/containers/0/name

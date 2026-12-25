@@ -9,6 +9,16 @@ set -eo pipefail
 # the initial admin password for ArgoCD.
 ###########################################
 
+# Once GitOps owns the installation, a second field manager would conflict.
+appset_crd=$(kubectl get crd applicationsets.argoproj.io --ignore-not-found -o name)
+if [[ -n "$appset_crd" ]]; then
+    appset=$(kubectl -n argocd get applicationset homelab-apps --ignore-not-found -o name)
+    if [[ -n "$appset" ]]; then
+        echo "Already bootstrapped. Use Argo CD to sync argocd-apps."
+        exit 0
+    fi
+fi
+
 # Build and apply CRDs
 echo "Building and applying CRDs..."
 kustomize build "${PWD}/overlays/argocd" --enable-helm > install_argocd.yaml

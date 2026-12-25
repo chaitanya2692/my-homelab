@@ -15,6 +15,8 @@ configs:
         - "*"
 
 controller:
+  # Immutable on the existing application-controller StatefulSet.
+  revisionHistoryLimit: 10
   metrics:
     enabled: true
     serviceMonitor:
@@ -79,6 +81,26 @@ dex:
     resources: *initResources
 
 redis:
+  # Retain the old init container identity during SSA adoption. The chart Job
+  # creates the Secret; Redis must not start with an empty password.
+  initContainers:
+    - name: secret-init
+      image: '{{ .Values.redis.image.repository }}:{{ .Values.redis.image.tag }}'
+      command: [sh, -ec, 'test -n "$REDIS_PASSWORD"']
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: [ALL]
+      env:
+        - name: REDIS_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: argocd-redis
+              key: auth
+      resources: *initResources
   serviceAccount:
     create: true
   image:
