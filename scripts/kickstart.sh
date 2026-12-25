@@ -1,22 +1,22 @@
 #!/bin/bash
-set -e
+set -eo pipefail
 
 ###########################################
 # Kickstart Script
 # This script sets up the ArgoCD environment by building and applying
 # CRDs, creating necessary namespaces and secrets, and deploying the
-# ArgoCD application. It waits for all pods to be running and displays
+# ArgoCD application. It waits for workloads to roll out and displays
 # the initial admin password for ArgoCD.
 ###########################################
 
 # Build and apply CRDs
 echo "Building and applying CRDs..."
-kustomize build "${PWD}/argocd/crds" --enable-helm > crds.yaml
-kubectl apply -f crds.yaml
-
-# Wait for the ArgoCD Application CRD to be established
-echo "Waiting for the ArgoCD Application CRD to be established..."
-kubectl wait --for=condition=Established --timeout=60s crd/applications.argoproj.io
+kustomize build "${PWD}/overlays/argocd" --enable-helm > install_argocd.yaml
+yq 'select(.kind == "CustomResourceDefinition")' install_argocd.yaml > crds.yaml
+echo '---' >> crds.yaml
+kustomize build "${PWD}/argocd/crds/monitoring" >> crds.yaml
+kubectl apply --server-side -f crds.yaml
+kubectl wait --for=condition=Established --timeout=60s -f crds.yaml
 
 # Ensure the argocd namespace exists
 echo "Creating namespace..."
@@ -34,24 +34,12 @@ helm upgrade --install sealed-secrets sealed-secrets/sealed-secrets \
 
 # Build and apply the rest of the application
 echo "Building and applying ArgoCD application resources..."
-kustomize build "${PWD}/argocd/app" --enable-helm > install_argocd.yaml
-kubectl apply -n argocd -f install_argocd.yaml
+yq 'select(.kind != "CustomResourceDefinition" and .kind != "ApplicationSet")' install_argocd.yaml |
+    kubectl apply --server-side -n argocd -f -
 
-# Wait for all pods to be running
-wait_for_pods() {
-    echo "Waiting for pods in argocd namespace to be running..."
-    while true; do
-        not_running=$(kubectl get pods -n argocd --no-headers | grep -v "Running" | wc -l)
-        if [ "$not_running" -eq 0 ]; then
-            echo "All pods in argocd namespace are running."
-            break
-        else
-            echo "Waiting for $not_running pod(s) to be in Running state..."
-            sleep 10
-        fi
-    done
-}
-wait_for_pods
+# Wait for workloads, not the completed Redis init Job, before handing off to GitOps.
+kubectl -n argocd rollout status deployment,statefulset --timeout=300s
+yq 'select(.kind == "ApplicationSet")' install_argocd.yaml | kubectl apply --server-side -n argocd -f -
 
 echo "----------------------------------------------------"
 echo "ArgoCD secret password:"
