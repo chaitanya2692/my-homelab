@@ -1,0 +1,65 @@
+.md-typeset__table {
+  width: 100%;
+}
+
+.homelab-map {
+  max-width: 100%;
+}
+
+.homelab-map .mermaid {
+  width: 100%;
+}
+
+.homelab-map-link {
+  display: block;
+}
+
+.homelab-map-full {
+  width: 100vw;
+  max-width: 100vw;
+  margin-inline: calc(50% - 50vw);
+}
+
+.homelab-map-full .mermaid {
+  width: 100%;
+}
+
+.md-typeset table:not([class]) {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Keep the logo column compact across all five service lists. */
+#five-application-groups ~ * table th:first-child {
+  width: 4rem;
+  min-width: 0;
+  text-align: center;
+}
+
+#five-application-groups ~ * table th:nth-child(2) {
+  width: 36%;
+}
+
+#five-application-groups ~ * table td {
+  vertical-align: middle;
+}
+
+#five-application-groups ~ * td:first-child img {
+  display: block;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+  margin: auto;
+}
+
+@media (max-width: 40rem) {
+  .md-typeset table:not([class]) :is(th, td) {
+    padding-inline: .5em;
+  }
+
+  #five-application-groups ~ * table th:first-child {
+    width: 3rem;
+  }
+}
