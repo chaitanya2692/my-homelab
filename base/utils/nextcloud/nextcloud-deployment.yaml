@@ -12,6 +12,8 @@ spec:
       run: nextcloud
   template:
     metadata:
+      annotations:
+        configmap.revision: openmetrics
       labels:
         run: nextcloud
     spec:
@@ -40,6 +42,13 @@ spec:
               readOnly: true
         - name: wait-for-db
           image: busybox:1.38.0
+          resources:
+            requests:
+              memory: "8Mi"
+              cpu: "5m"
+            limits:
+              memory: "32Mi"
+              cpu: "100m"
           command:
             - /bin/sh
             - -c
@@ -56,7 +65,7 @@ spec:
           resources:
             requests:
               memory: "256Mi"
-              cpu: "100m"
+              cpu: "50m"
             limits:
               memory: "1Gi"
               cpu: "1000m"

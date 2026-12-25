@@ -29,12 +29,34 @@ immich:
 
 valkey:
   enabled: true
+  controllers:
+    main:
+      containers:
+        main:
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
   persistence:
     data:
       type: persistentVolumeClaim
       existingClaim: immich-valkey-pvc
 
 server:
+  controllers:
+    main:
+      containers:
+        main:
+          resources:
+            requests:
+              cpu: 100m
+              memory: 768Mi
+            limits:
+              cpu: "2"
+              memory: 2Gi
   persistence:
     cache:
       enabled: true
@@ -48,6 +70,17 @@ server:
         release: kube-prometheus-stack
 
 machine-learning:
+  controllers:
+    main:
+      containers:
+        main:
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "2"
+              memory: 3Gi
   persistence:
     cache:
       type: persistentVolumeClaim

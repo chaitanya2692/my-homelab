@@ -109,11 +109,11 @@ spec:
               protocol: TCP
           resources:
             requests:
-              cpu: 100m
-              memory: 64Mi
+              cpu: 10m
+              memory: 16Mi
             limits:
-              cpu: 700m
-              memory: 128Mi
+              cpu: 250m
+              memory: 64Mi
           volumeMounts:
             - name: data
               mountPath: /media
@@ -136,6 +136,8 @@ spec:
             - /opt/recipes/venv/bin/gunicorn
             - -b
             - :8080
+            - --control-socket
+            - /tmp/tandoor-gunicorn.ctl
             - --access-logfile
             - "-"
             - --error-logfile
@@ -164,8 +166,8 @@ spec:
             initialDelaySeconds: 30
           resources:
             requests:
-              cpu: 500m
-              memory: 200Mi
+              cpu: 50m
+              memory: 350Mi
             limits:
               cpu: 1000m
               memory: 512Mi
@@ -188,6 +190,8 @@ spec:
                   key: secret-key
             - name: GUNICORN_MEDIA
               value: "0"
+            - name: ENABLE_METRICS
+              value: "1"
             - name: DB_ENGINE
               value: django.db.backends.postgresql
             - name: POSTGRES_HOST

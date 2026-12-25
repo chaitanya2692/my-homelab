@@ -15,6 +15,7 @@ data:
       ],
       'datadirectory' => '/var/www/html/data', // Ensure this matches Nextcloud's expectation
       'default_phone_region' => 'SE',
+      'openmetrics_allowed_clients' => ['10.42.0.0/24'],
       'skeletondirectory' => '', // Keep empty
 
       // ### Reverse Proxy Configuration ###

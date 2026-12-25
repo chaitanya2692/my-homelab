@@ -5,6 +5,14 @@ config:
 # Override operator namespace to utils
 namespaceOverride: utils
 
+resources:
+  requests:
+    cpu: 25m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi
+
 monitoring:
   podMonitorEnabled: true
   podMonitorAdditionalLabels:

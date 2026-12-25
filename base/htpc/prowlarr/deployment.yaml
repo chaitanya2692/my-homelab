@@ -26,8 +26,8 @@ spec:
               cpu: "500m"
               memory: "512Mi"
             requests:
-              cpu: "100m"
-              memory: "200Mi"
+              cpu: "50m"
+              memory: "250Mi"
           env:
             - name: TZ
               value: "CET"

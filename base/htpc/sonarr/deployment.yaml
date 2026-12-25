@@ -21,6 +21,13 @@ spec:
         fsGroup: 1000
       initContainers:
         - name: fix-permissions
+          resources:
+            requests:
+              memory: "16Mi"
+              cpu: "10m"
+            limits:
+              memory: "64Mi"
+              cpu: "250m"
           image: busybox:1.38.0
           securityContext:
             runAsUser: 0
@@ -44,11 +51,11 @@ spec:
               value: "CET"
           resources:
             requests:
-              memory: "200Mi"
-              cpu: "75m"
+              memory: "250Mi"
+              cpu: "50m"
             limits:
               memory: "600Mi"
-              cpu: "300m"
+              cpu: "500m"
           ports:
             - containerPort: 8989
               name: webui
