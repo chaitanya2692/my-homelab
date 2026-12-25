@@ -1,0 +1,76 @@
+[project]
+site_name = "My Homelab"
+site_description = "How watching Blu-rays turned into running a K3s homelab."
+site_url = "https://chaitanya2692.github.io/my-homelab/"
+repo_url = "https://github.com/chaitanya2692/my-homelab"
+repo_name = "chaitanya2692/my-homelab"
+docs_dir = "docs"
+site_dir = "site"
+extra_css = ["assets/stylesheets/tables.css"]
+nav = [
+  { Home = "index.md" },
+  { "The story" = [
+    { Playback = "story/playback.md" },
+    { Networking = "story/network.md" },
+    { Rebuilding = "story/rebuild.md" },
+    { Storage = "story/storage.md" },
+    { "Resource limits" = "story/limits.md" },
+    { Monitoring = "story/monitoring.md" },
+  ] },
+  { "Field guide" = [
+    { "System map" = "guide/system.md" },
+    { "Trace a movie" = "guide/playback.md" },
+    { "First install" = "guide/bootstrap.md" },
+    { Operations = "guide/operations.md" },
+  ] },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "navigation.tabs",
+  "navigation.sections",
+  "navigation.footer",
+  "navigation.top",
+  "navigation.path",
+  "toc.follow",
+  "search.highlight",
+  "content.code.copy",
+  "content.footnote.tooltips",
+]
+
+[project.theme.icon]
+logo = "lucide/disc"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "blue grey"
+accent = "teal"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "blue grey"
+accent = "teal"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+attr_list = {}
+md_in_html = {}
+meta = {}
+admonition = {}
+footnotes = {}
+toc.permalink = true
+tables = {}
+pymdownx.highlight.anchor_linenums = false
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.snippets.base_path = ["docs"]
+pymdownx.emoji.emoji_generator = "zensical.extensions.emoji.to_svg"
+pymdownx.emoji.emoji_index = "zensical.extensions.emoji.twemoji"
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
