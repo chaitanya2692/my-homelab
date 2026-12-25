@@ -3,10 +3,6 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 
 resources:
-  # Argo CD CRDs
-  - https://raw.githubusercontent.com/argoproj/argo-cd/refs/tags/v3.6.7/manifests/crds/application-crd.yaml
-  - https://raw.githubusercontent.com/argoproj/argo-cd/refs/tags/v3.6.7/manifests/crds/applicationset-crd.yaml
-  - https://raw.githubusercontent.com/argoproj/argo-cd/refs/tags/v3.6.7/manifests/crds/appproject-crd.yaml
   # cert-manager CRDs
   - https://github.com/jetstack/cert-manager/releases/download/v1.22.0/cert-manager.crds.yaml
   # Traefik CRDs

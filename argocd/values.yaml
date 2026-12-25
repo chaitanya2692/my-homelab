@@ -1,0 +1,201 @@
+---
+global:
+  domain: argocd.my-homelab.party
+
+configs:
+  cm:
+    kustomize.buildOptions: --enable-helm
+    application.resourceTrackingMethod: annotation
+    resource.exclusions: |
+      - apiGroups:
+        - kustomize.config.k8s.io
+        kinds:
+        - Kustomization
+        clusters:
+        - "*"
+
+controller:
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+      additionalLabels: &monitorLabels
+        release: kube-prometheus-stack
+      interval: ""
+      # Preserve the job names used by the Grafana dashboard.
+      relabelings:
+        - action: replace
+          targetLabel: job
+          replacement: argocd-metrics
+  resources:
+    requests: {cpu: 100m, memory: 512Mi}
+    limits: {cpu: 1500m, memory: 1Gi}
+
+server:
+  metrics: &metrics
+    enabled: true
+    serviceMonitor:
+      enabled: true
+      additionalLabels: *monitorLabels
+      interval: ""
+  resources:
+    requests: {cpu: 25m, memory: 64Mi}
+    limits: {cpu: 250m, memory: 256Mi}
+
+repoServer:
+  metrics:
+    enabled: true
+    serviceMonitor:
+      enabled: true
+      additionalLabels: *monitorLabels
+      interval: ""
+      relabelings:
+        - action: replace
+          targetLabel: job
+          replacement: argocd-repo-server
+  resources:
+    requests: {cpu: 100m, memory: 192Mi}
+    limits: {cpu: "1", memory: 1Gi}
+  copyutil:
+    resources: &initResources
+      requests: {cpu: 10m, memory: 32Mi}
+      limits: {cpu: 250m, memory: 256Mi}
+
+applicationSet:
+  allowAnyNamespace: true
+  metrics:
+    enabled: true
+  resources: &smallResources
+    requests: {cpu: 10m, memory: 48Mi}
+    limits: {cpu: 100m, memory: 128Mi}
+
+notifications:
+  metrics: *metrics
+  resources: *smallResources
+
+dex:
+  resources: *smallResources
+  initImage:
+    resources: *initResources
+
+redis:
+  serviceAccount:
+    create: true
+  image:
+    repository: public.ecr.aws/docker/library/redis
+    tag: 8.12.2-alpine
+    imagePullPolicy: Always
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {cpu: 100m, memory: 96Mi}
+
+redisSecretInit:
+  resources: *initResources
+
+extraObjects:
+  # Helm evaluates these strings first; leave path for the ApplicationSet controller.
+  - |
+    apiVersion: argoproj.io/v1alpha1
+    kind: ApplicationSet
+    metadata:
+      name: homelab-apps
+      namespace: {{ .Release.Namespace }}
+    spec:
+      generators:
+        - list:
+            elements:
+              - path: argocd
+              - path: htpc
+              - path: utils
+              - path: infra
+              - path: monitoring
+      template:
+        metadata:
+          name: '{{ "{{path}}" }}-apps'
+        spec:
+          project: default
+          source:
+            repoURL: https://github.com/chaitanya2692/my-homelab.git
+            targetRevision: main
+            path: 'overlays/{{ "{{path}}" }}'
+          destination:
+            server: https://kubernetes.default.svc
+            namespace: '{{ "{{path}}" }}'
+          syncPolicy:
+            automated:
+              prune: true
+            syncOptions:
+              - CreateNamespace=true
+              - ApplyOutOfSyncOnly=true
+              - ServerSideApply=true
+          ignoreDifferences:
+            - group: postgresql.cnpg.io
+              kind: Cluster
+              jsonPointers:
+                - /spec/managed/roles/0/connectionLimit
+                - /spec/managed/roles/0/ensure
+                - /spec/managed/roles/0/inherit
+                - /status
+            - group: apps
+              kind: StatefulSet
+              name: recipes-postgresql
+              namespace: utils
+              jsonPointers:
+                - /spec/volumeClaimTemplates/0/apiVersion
+                - /spec/volumeClaimTemplates/0/kind
+                - /status
+  - |
+    apiVersion: traefik.io/v1alpha1
+    kind: IngressRoute
+    metadata:
+      name: ingressroute-internal
+      namespace: {{ .Release.Namespace }}
+      annotations:
+        kubernetes.io/ingress.class: traefik
+    spec:
+      entryPoints:
+        - websecure
+      routes:
+        - match: Host(`{{ .Values.global.domain }}`)
+          kind: Rule
+          middlewares:
+            - name: local-only
+              namespace: infra
+          services:
+            - name: argocd-server
+              port: 443
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: argocd-applicationset-controller-network-policy
+      namespace: '{{ .Release.Namespace }}'
+    spec:
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: '{{ include "argo-cd.applicationSet.fullname" . }}'
+      policyTypes: [Ingress]
+      ingress:
+        - from:
+            - namespaceSelector: {}
+          ports:
+            - port: webhook
+  - apiVersion: networking.k8s.io/v1
+    kind: NetworkPolicy
+    metadata:
+      name: argocd-redis-network-policy
+      namespace: '{{ .Release.Namespace }}'
+    spec:
+      podSelector:
+        matchLabels:
+          app.kubernetes.io/name: '{{ include "argo-cd.redis.fullname" . }}'
+      policyTypes: [Ingress]
+      ingress:
+        - from:
+            - namespaceSelector:
+                matchLabels:
+                  kubernetes.io/metadata.name: utils
+              podSelector:
+                matchLabels:
+                  run: redis-exporter
+          ports:
+            - port: redis
