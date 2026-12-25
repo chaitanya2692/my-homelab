@@ -1,0 +1,36 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: redis
+  namespace: utils
+  labels:
+    release: kube-prometheus-stack
+spec:
+  selector:
+    matchLabels:
+      run: redis-exporter
+  podMetricsEndpoints:
+    - port: metrics
+      path: /scrape
+      params:
+        target:
+          - redis://redis.utils.svc.cluster.local:6379
+      relabelings:
+        - sourceLabels: [__param_target]
+          targetLabel: instance
+    - port: metrics
+      path: /scrape
+      params:
+        target:
+          - redis://immich-valkey.utils.svc.cluster.local:6379
+      relabelings:
+        - sourceLabels: [__param_target]
+          targetLabel: instance
+    - port: metrics
+      path: /scrape
+      params:
+        target:
+          - redis://argocd-redis.argocd.svc.cluster.local:6379
+      relabelings:
+        - sourceLabels: [__param_target]
+          targetLabel: instance

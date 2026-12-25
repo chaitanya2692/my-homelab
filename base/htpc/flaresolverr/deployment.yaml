@@ -48,11 +48,11 @@ spec:
               subPath: flaresolverr
           resources:
             requests:
-              memory: "1Gi"
-              cpu: "200m"
-            limits:
               memory: "2Gi"
-              cpu: "1000m"
+              cpu: "1"
+            limits:
+              memory: "3Gi"
+              cpu: "2"
       volumes:
         - name: arr-stack-storage
           persistentVolumeClaim:

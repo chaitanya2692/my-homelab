@@ -7,11 +7,11 @@ namespace: utils
 resources:
   - deployment.yaml
   - service.yaml
+  - servicemonitor.yaml
   - postgres-cluster.yaml
   - configmap.yaml
   - secrets.yaml
   - serviceaccount.yaml
-  - podmonitor.yaml
 
 labels:
   - includeSelectors: true
