@@ -1,0 +1,8 @@
+[project]
+name = "my-homelab"
+version = "0.1.0"
+description = "How watching Blu-rays turned into running a K3s homelab."
+requires-python = ">=3.12"
+dependencies = [
+    "zensical>=0.1.8",
+]
