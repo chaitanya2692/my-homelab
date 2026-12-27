@@ -30,7 +30,6 @@ jobs:
         uses: astral-sh/setup-uv@v10.4.2
         with:
           version: "0.14.0"
-          require-checksums: true
       - name: Install Python
         run: uv python install
       - name: Build site
