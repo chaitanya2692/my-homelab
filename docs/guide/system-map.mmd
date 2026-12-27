@@ -10,6 +10,17 @@ config:
       fill: none !important;
       stroke: none !important;
     }
+    .node:not(.image-shape) rect {
+      fill: transparent !important;
+      stroke: none !important;
+    }
+    /* Break the line behind the text. Only DNS sits outside the smart home. */
+    .edgeLabel .labelBkg {
+      background: color-mix(in srgb, #0284c7 16%, var(--md-default-bg-color)) !important;
+    }
+    .edgeLabel [data-id="dns"] .labelBkg {
+      background: var(--md-default-bg-color) !important;
+    }
     .image-shape, .image-shape rect, .image-shape .labelBkg {
       background: transparent !important;
     }
@@ -25,38 +36,43 @@ config:
     marker path {
       fill: #64748b !important;
     }
-    .image-shape text, .cluster-label text, .nodeLabel, .nodeLabel p {
+    .image-shape text, .cluster-label text, .nodeLabel, .nodeLabel p,
+    .edgeLabel, .edgeLabel p {
       background: transparent !important;
       color: var(--md-typeset-color) !important;
       fill: var(--md-typeset-color) !important;
     }
 accTitle: Homelab architecture
-accDescr: The LAN router connects to GitHub through the Internet. Home networking, playback and smart-home services surround a K3s cluster. Kodi reaches Ubuntu over Samba; Argo CD reconciles five application groups. Media workloads share storage, applications use separate PostgreSQL and cache services, and Prometheus collects metrics for Grafana.
+accDescr: The Dell OptiPlex runs Proxmox VE with a Pi-hole LXC, Ubuntu VM, and Home Assistant OS VM; Ubuntu runs K3s. Kodi reaches Ubuntu over Samba and uses Pi-hole for DNS. Home Assistant connects to Shelly relays only by Wi-Fi, Aqara motion sensing by Nordic Thread through the Matter Server and OpenThread Border Router, and IKEA lights, Philips Hue switches, and a Philips Hue motion sensor by Zigbee through SkyConnect, Zigbee2MQTT, and Mosquitto. Argo CD reconciles five application groups. Media workloads share storage, applications use separate PostgreSQL and cache services, and Prometheus collects metrics for Grafana.
 ---
 flowchart TB
   subgraph lan["LAN"]
     router@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/router.svg", label: "LAN router", pos: "b", h: 40, constraint: "on" }
-    dell@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/dell.svg", label: "Dell", pos: "b", h: 40, constraint: "on" }
-    pve@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/proxmox.svg", label: "Proxmox", pos: "b", h: 40, constraint: "on" }
-    pihole@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/pi-hole.svg", label: "Pi-hole", pos: "b", h: 40, constraint: "on" }
-    ubuntu@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/ubuntu-linux.svg", label: "Ubuntu", pos: "b", h: 40, constraint: "on" }
+    dell@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/dell.svg", label: "Dell OptiPlex", pos: "b", h: 40, constraint: "on" }
+    pve@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/proxmox.svg", label: "Proxmox VE", pos: "b", h: 40, constraint: "on" }
+    pihole@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/pi-hole.svg", label: "Pi-hole LXC", pos: "b", h: 40, constraint: "on" }
+    ubuntu@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/ubuntu-linux.svg", label: "Ubuntu VM", pos: "b", h: 40, constraint: "on" }
   end
 
-  subgraph playback["Homatics"]
+  subgraph playback["Homatics Box"]
     coreelec@{ img: "https://coreelec.org/images/apple-touch-icon.png", label: "CoreELEC", pos: "b", h: 40, constraint: "on" }
     kodi@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/kodi.svg", label: "Kodi", pos: "b", h: 40, constraint: "on" }
     samsung@{ img: "https://cdn.simpleicons.org/samsung", label: "Samsung soundbar", pos: "b", h: 40, constraint: "on" }
     lgtv@{ img: "https://cdn.simpleicons.org/lg", label: "LG TV", pos: "b", h: 40, constraint: "on" }
   end
 
-  subgraph smarthome["Nordic · Matter over Thread"]
-    ha@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/home-assistant.svg", label: "Home Assistant", pos: "b", h: 40, constraint: "on" }
-    mqtt@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/mqtt.svg", label: "MQTT", pos: "b", h: 40, constraint: "on" }
+  subgraph smarthome["Smart home"]
+    ha@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/home-assistant.svg", label: "Home Assistant OS VM", pos: "b", h: 40, constraint: "on" }
+    mqtt@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/mqtt.svg", label: "Mosquitto", pos: "b", h: 40, constraint: "on" }
     zigbee@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/zigbee2mqtt.svg", label: "Zigbee2MQTT", pos: "b", h: 40, constraint: "on" }
+    sky["SkyConnect"]
     ikea@{ img: "https://www.ikea.com/global/assets/logos/brand/ikea.svg", label: "IKEA", pos: "b", h: 24, constraint: "on" }
-    shelly@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/shelly.svg", label: "Shelly", pos: "b", h: 40, constraint: "on" }
-    openthread@{ img: "https://raw.githubusercontent.com/openthread/openthread/HEAD/doc/images/openthread_logo.png", label: "OpenThread", pos: "b", h: 40, constraint: "on" }
-    aqara@{ img: "https://www.aqara.com/wp-content/uploads/2023/03/aqara_logo.svg", label: "Aqara", pos: "b", h: 24, constraint: "on" }
+    hue["Philips Hue switches"]
+    hueMotion["Philips Hue motion sensor"]
+    shelly@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/shelly.svg", label: "Shelly relays", pos: "b", h: 40, constraint: "on" }
+    matter["Matter Server"]
+    openthread@{ img: "https://raw.githubusercontent.com/openthread/openthread/HEAD/doc/images/openthread_logo.png", label: "OpenThread Border Router", pos: "b", h: 40, constraint: "on" }
+    aqara@{ img: "https://www.aqara.com/wp-content/uploads/2023/03/aqara_logo.svg", label: "Aqara motion sensor", pos: "b", h: 24, constraint: "on" }
   end
 
   internet@{ img: "https://api.iconify.design/mdi/cloud.svg?color=%233b91df", label: "Internet", pos: "b", h: 40, constraint: "on" }
@@ -117,8 +133,7 @@ flowchart TB
   end
 
   router --- internet --- github
-  router --- dell
-  router --- coreelec
+  kodi --> router --> dell
   dell --> pve
   pve --> pihole
   pve --> ha
@@ -126,11 +141,16 @@ flowchart TB
   ubuntu --> k3s
   coreelec --> kodi
   kodi --> samsung --> lgtv
-  kodi -.-> pihole
-  kodi --> ubuntu
-  ha --> mqtt --> zigbee --> ikea
-  ha -.-> shelly
-  ha --> openthread --> aqara
+  kodi dns@-.->|DNS| pihole
+  ha <--> mqtt <--> zigbee
+  zigbee <--> sky["SkyConnect"]
+  sky <-->|Zigbee| ikea
+  sky <-->|Zigbee| hue["Philips Hue switches"]
+  sky <-->|Zigbee| hueMotion["Philips Hue motion sensor"]
+  ha <--> matter["Matter Server"]
+  matter <--> openthread
+  openthread <-->|Nordic · Thread| aqara
+  ha <-->|Wi-Fi| shelly
 
   github --> argocd
   argocd --> argoredis

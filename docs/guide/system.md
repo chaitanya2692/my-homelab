@@ -10,7 +10,7 @@ The repository separates cluster configuration into five ApplicationSet paths. E
 
 ## :lucide-network: Homelab architecture { #homelab-architecture }
 
-I’ve kept the player, network and smart-home devices from the original drawing for context. The K3s boundary shows the services I manage with Argo CD.
+The Ubuntu VM runs Samba and K3s; [Pi-hole LXC](../story/pihole.md#lan-dns) answers DNS, and [Home Assistant OS VM](../story/home-assistant.md#zigbee) runs the smart home. Only the K3s boundary is managed by Argo CD. Homepage links to these guests but does not deploy them.
 
 <a class="homelab-map-link" href="system-map-full/" target="_blank" rel="noopener" aria-label="Open full-size homelab architecture diagram in a new tab">
 

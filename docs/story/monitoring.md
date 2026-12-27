@@ -94,10 +94,10 @@ For the certificate question, Prometheus can express remaining time in seconds a
 certmanager_certificate_expiration_timestamp_seconds - time()
 ```
 
-A result depends on the certificate series being scraped; it is a metrics signal, not a TLS handshake test. For the route, certificate and ingress checks, see [who can reach the movie server](network.md#how-tls-reaches-each-route).
+A result depends on the certificate series being scraped; it is a metrics signal, not a TLS handshake test. To see the certificate Traefik serves, [check the handshake from the LAN](network.md#from-the-lan-to-jellyfin).
 
 A dashboard definition on disk is not necessarily in the included list: MetalLB and FlareSolverr, for example, are not entries in that Kustomization. Prometheus is configured as one replica with `retention: 0s`, `retentionSize: 10GB`, and a 10 GiB storage request. The `0s` duration means there is no configured time-based retention; the size cap is separate, so the history length is not a fixed number of days. Metrics are selected measurements, not application or container logs. Alertmanager is disabled here, including its alert rules and `Watchdog`; a graph should not be mistaken for an alerting guarantee.
 
-Which brings me back to the couch. Suppose I turn on subtitles and Jellyfin's CPU jumps. I can check for a video transcode, switch the subtitles off and see whether the work goes away. But even a perfect graph of that experiment couldn't tell me whether Kodi decoded the audio to PCM.
+Back on the couch, Jellyfin's CPU graph tells me nothing about Kodi playback. The Homatics Box reads the file over SMB. To find out whether Kodi decoded the audio to PCM, I check the input format on the soundbar.
 
 **One last question:** what actually reached the soundbar? [Replay the same scene and check the receiver](playback.md#verify-playback). · [Operations quick checks](../guide/operations.md)

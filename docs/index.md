@@ -6,7 +6,7 @@ description: Why a Blu-ray hobby grew into a small Kubernetes homelab.
 
 I wanted to watch a Blu-ray without compressing the movie all over again. So why does this repo have a Kubernetes cluster in it?
 
-It doesn't. A disc player would have saved me an astonishing amount of YAML. But I put the first media services on K3s, and now I can ask a much more interesting question: if I change the audio track on the couch, why might the CPU graph change on the server?
+A disc player would have saved me an astonishing amount of YAML. I put the services that manage my library on K3s. But when I press Play, Kodi on the Homatics Box reads the file directly from a Samba share on the Ubuntu VM running on Proxmox VE on the Dell OptiPlex.
 
 “Uncompressed” here means I don't want to apply another lossy encode to the movie before playback. Blu-ray video is already encoded; the point is to preserve the disc's existing video and audio streams where the client and equipment can play them directly.
 
@@ -17,12 +17,14 @@ It doesn't. A disc player would have saved me an astonishing amount of YAML. But
 
 ## :lucide-book-open: Follow the question { #follow-the-question }
 
-1. [What happens when I press Play?](story/playback.md) — where does a file become a library item, then a stream?
-2. [Who can reach my movie server?](story/network.md) — what do the address, route, middleware and certificate each do?
-3. [Could I build it twice?](story/rebuild.md) — what does a fresh-cluster handoff restore, and what stays outside Git?
-4. [Where did my files go?](story/storage.md) — what do these claims hold, and what would an actual restore require?
-5. [How much memory does a movie need?](story/limits.md) — what can a request, limit or sizing panel tell me?
-6. [What does an empty graph mean?](story/monitoring.md) — is the signal missing at discovery, transport, or query time?
+1. [What happens when I press Play?](story/playback.md) — how does a movie get from the Ubuntu filesystem to the TV?
+2. [Who tells my browser where Jellyfin lives?](story/pihole.md) — how does the Pi-hole guest answer LAN lookups without proxying the request?
+3. [What happens to the lights when I press Play?](story/home-assistant.md) — how do Zigbee, Thread and Wi-Fi devices meet in Home Assistant?
+4. [How does Jellyfin get HTTPS on my LAN?](story/network.md) — one wildcard certificate, five namespaces, no public web server.
+5. [Could I build it twice?](story/rebuild.md) — what does a fresh-cluster handoff restore, and what stays outside Git?
+6. [Where did my files go?](story/storage.md) — what do these claims hold, and what would an actual restore require?
+7. [How much memory does a movie need?](story/limits.md) — what can a request, limit or sizing panel tell me?
+8. [What does an empty graph mean?](story/monitoring.md) — is the signal missing at discovery, transport, or query time?
 
 ## :lucide-compass: Skip to the useful bit { #skip-to-the-useful-bit }
 
@@ -30,7 +32,7 @@ It doesn't. A disc player would have saved me an astonishing amount of YAML. But
 
 - :lucide-network: **System map**
 
-    Find the five overlays, route matrix, storage claims, and dashboards actually included.
+    Find the Proxmox guests, five overlays, route matrix, storage claims, and dashboards actually included.
 
     [Map the repository](guide/system.md)
 

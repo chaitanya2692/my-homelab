@@ -15,7 +15,7 @@ I added Argo CD in March 2025 in [PR #30](https://github.com/chaitanya2692/my-ho
 
 ## :lucide-list-checks: Before the first install { #before-the-first-install }
 
-I start on a fresh Ubuntu host with Git, sudo access and a reviewed copy of [my repository](https://github.com/chaitanya2692/my-homelab). Use your fork's URL instead if you intend to deploy changes. The scripts expect the repository root.
+I start on the Ubuntu VM on Proxmox VE with Git, sudo access and a reviewed copy of [my repository](https://github.com/chaitanya2692/my-homelab). Use your fork's URL instead if you intend to deploy changes. The scripts expect the repository root; they bootstrap the K3s guest, not the Proxmox guests themselves.
 
 ```sh
 git clone https://github.com/chaitanya2692/my-homelab.git
@@ -30,7 +30,7 @@ df -h /opt
 !!! warning "Check mounts and existing data first"
     `./scripts/bootstrap.sh` recursively changes ownership and mode under `/opt/cluster` to the invoking user and `755`. Existing files could become readable by other users. Don't run it over restored data or an existing kubeconfig without reviewing those effects.
 
-After reviewing the script, run `./scripts/bootstrap.sh` on the new host. Sign out and back in so environment and group changes take effect. Check the tools and the **actual** cluster:
+After reviewing the script, run `./scripts/bootstrap.sh` on the Ubuntu VM. Sign out and back in so environment and group changes take effect. Check the tools and the **actual** cluster. This rebuild path does not recreate the Proxmox guests, router settings, Pi-hole DNS records or Home Assistant automations.
 
 ```sh
 command -v git kubectl kustomize helm yq kubeconform kubeseal
@@ -44,7 +44,7 @@ kustomize build overlays/argocd --enable-helm | yq 'select(.kind == "Application
 
 - If the CRD exists, check `kubectl -n argocd get applicationset homelab-apps --ignore-not-found`. An existing set means stop. If only some controllers exist, investigate the partial installation first.
 - Match the Ready node name to the [provisioner map](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/local-path-provisioner/configmap.yaml). Bootstrap creates `htpc`, `utils` and `infra`, **not** `monitoring`. Prepare the fourth path on the intended disk. A directory existing on the root filesystem doesn't mean the data disk mounted.
-- Check the render node for Jellyfin and the tunnel device for Gluetun. Review [DNS, address reservations](network.md#from-the-lan-to-jellyfin), Cloudflare access and [both TLS components](network.md#how-tls-reaches-each-route) for your environment.
+- Check the render node for Jellyfin and the tunnel device for Gluetun. The [GPU passthrough path](playback.md#jellyfin-gpu) gives the Ubuntu VM a virtual GPU function and exposes its render node to the Jellyfin pod. Review [LAN DNS](pihole.md#lan-dns), address reservations, Cloudflare access and [both TLS components](network.md#how-tls-reaches-each-route) for your environment.
 - Inspect the rendered `repoURL` and `targetRevision`. Cloning a fork doesn't change the ApplicationSet. Set them in [the chart values](https://github.com/chaitanya2692/my-homelab/blob/main/argocd/values.yaml) and make sure the reviewed overlays are available on that remote ref **before** handing over control.
 
 ## :lucide-workflow: The first handoff { #the-first-handoff }

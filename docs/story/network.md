@@ -1,49 +1,98 @@
 ---
-description: Trace a Jellyfin request from LAN DNS to a pod, then check access rules and wildcard TLS.
+description: How cert-manager, Cloudflare DNS-01 and Traefik give internal services a publicly trusted wildcard certificate.
 ---
 
-# 🌐 Who can reach my movie server?
+# 🌐 How does Jellyfin get HTTPS on my LAN?
 
-I'd like to watch a movie away from home. I'd rather not offer the rest of the internet a button that changes what gets downloaded next.
+When I open `https://jellyfin.my-homelab.party` in a browser on my LAN, I want a certificate the browser already trusts. How can Let's Encrypt verify a server it can't reach?
 
-I added TLS in July 2024 in [PR #13](https://github.com/chaitanya2692/my-homelab/pull/13). It took until April 2026 for [PR #678](https://github.com/chaitanya2692/my-homelab/pull/678) to separate out external access to Jellyfin. There's a reason those were different changes. A perfectly valid certificate can sit in front of a service that refuses to let you in.
+It doesn't have to. With **DNS-01**, I prove control of the domain by publishing a temporary TXT record. LAN DNS points my browser to Traefik. Public DNS tells Let's Encrypt that I control the name. Neither step requires forwarding a port from the internet.
 
-## :lucide-network: From the LAN to Jellyfin { #from-the-lan-to-jellyfin }
+I added TLS in [PR #13](https://github.com/chaitanya2692/my-homelab/pull/13). I later tried external access in [PR #678](https://github.com/chaitanya2692/my-homelab/pull/678), reverted most of it because I didn't need it, and removed CrowdSec. All services, including Jellyfin, are intended for internal use only.
 
-Start with the same hostname Kodi uses. On the LAN I want DNS to return the virtual IP (VIP) requested by [Traefik](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/traefik/values.yaml). For a different network, reserve an unused address **inside** the [MetalLB pool](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/metallb/metallb.yaml) but **outside** DHCP allocation. Change the pool, Service address and local DNS together.
+## :lucide-lock: How TLS reaches each route { #how-tls-reaches-each-route }
 
 ```mermaid
 flowchart TD
-  C["Client resolves Jellyfin host"] --> T["Traefik LoadBalancer VIP"]
-  T --> R["websecure: Host rule"]
-  R --> S["jellyfin ClusterIP: 8096"]
-  S --> P["Pod: run = jellyfin"]
-  P --> M["/data/media on htpc-pvc"]
-  P --> D["/dev/dri/renderD128 on host"]
+  C["Certificate: *.my-homelab.party"] --> CM["cert-manager"]
+  CM -->|Publish challenge TXT| CF["Cloudflare DNS"]
+  LE["Let's Encrypt"] -->|Check TXT| CF
+  LE -->|Issue certificate| CM
+  CM --> S["TLS Secret in infra"]
+  S -->|Reflector copies on update| H["TLS Secret in htpc"]
+  H -->|IngressRoute tls.secretName| T["Traefik"]
+  B["Browser on the LAN"] -->|HTTPS :443| T
+  T -->|HTTP :8096| J["Jellyfin"]
 ```
 
-MetalLB allocates the Service address and its L2 advertisement lets a speaker answer ARP for that IPv4 address. It doesn't see the movie request as HTTP. With `externalTrafficPolicy: Local`, traffic arriving at a node needs a local Traefik endpoint. That avoids forwarding to another node and preserves the source IP at this hop. An upstream proxy or NAT can still change which address arrives.
+### Proving control of the name
 
-Traefik redirects HTTP on `web` to HTTPS on `websecure`. Its Kubernetes CRD provider matches the `Host` rule in the [HTPC IngressRoute](https://github.com/chaitanya2692/my-homelab/blob/main/base/htpc/ingress-route.yaml). The [Jellyfin Service](https://github.com/chaitanya2692/my-homelab/blob/main/base/htpc/jellyfin/service.yaml) maps port `8096` to the same port on pods labeled `run: jellyfin`. Inside the [pod](https://github.com/chaitanya2692/my-homelab/blob/main/base/htpc/jellyfin/deployment.yaml), the library is a volume mount and the render device comes from the host.
+The [Certificate](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/cert-manager/certificates/certificate.yaml) named `cluster-certificate` in `infra` requests `*.my-homelab.party`. That covers `jellyfin.my-homelab.party` and `grafana.my-homelab.party`, but neither the bare domain nor `tv.jellyfin.my-homelab.party`.
 
-Here's how I separate a bad DNS answer from an empty backend. Substitute your own hostname when using a fork.
+Its `issuerRef` points to the [ClusterIssuer](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/cert-manager/issuers/cluster-issuer.yaml) `letsencrypt-issuer`. For the `my-homelab.party` zone, cert-manager uses the Cloudflare solver to publish a TXT record at `_acme-challenge.my-homelab.party`. The solver reads the `cloudflare-token` key from `cloudflare-token-secret` in `infra`, the configured cluster resource namespace. The token needs permission to read the zone and edit its DNS records.
+
+There's a wrinkle when the same domain has different answers inside and outside the house. Before asking Let's Encrypt to validate, cert-manager checks that the TXT record is visible. I [configured that check](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/cert-manager/values.yaml) to use only `1.1.1.1:53` and `9.9.9.9:53`. A correct answer from my LAN resolver alone wouldn't tell me what the public resolvers see.
+
+### Issuing once and renewing across namespaces
+
+After validation, cert-manager stores the certificate chain and private key in a TLS Secret in `infra`. The `secretTemplate` on the Certificate annotates that Secret for [Reflector](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/cert-manager/kustomization.yaml). When cert-manager renews the certificate, Reflector propagates the updated Secret to `argocd`, `htpc`, `utils` and `monitoring`.
+
+Each IngressRoute points to the copy in its own namespace through `spec.tls.secretName`. The convenience costs me a shared private key: anyone who can read one of those Secrets can use the wildcard certificate for the other covered names, too.
+
+### Keeping the issuer and routes in sync
+
+The base manifests leave the ACME server and Secret names to Kustomize. The issuer's account key identifies cert-manager to Let's Encrypt. Traefik needs the **TLS Secret**, not that account key.
+
+| Environment | ACME account key Secret | TLS Secret referenced by routes |
+| --- | --- | --- |
+| [Staging issuer](https://github.com/chaitanya2692/my-homelab/blob/main/overlays/environment/staging-infra/kustomization.yaml) | `letsencrypt-staging` | [Staging ingress](https://github.com/chaitanya2692/my-homelab/blob/main/overlays/environment/staging-ingress/kustomization.yaml): `staging-certificate-secret` |
+| [Production issuer](https://github.com/chaitanya2692/my-homelab/blob/main/overlays/environment/production-infra/kustomization.yaml) | `letsencrypt-production` | [Production ingress](https://github.com/chaitanya2692/my-homelab/blob/main/overlays/environment/production-ingress/kustomization.yaml): `production-certificate-secret` |
+
+All five overlays select `production-ingress`; `infra` also selects `production-infra`. To test issuance against staging, switch both components together. Otherwise cert-manager can report a healthy staging certificate while Traefik still serves the old production one. Clients won't trust a staging certificate by default.
+
+## :lucide-network: From the LAN to Jellyfin { #from-the-lan-to-jellyfin }
+
+[LAN DNS](pihole.md#lan-dns) should resolve the Jellyfin hostname to [Traefik's LoadBalancer address](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/traefik/values.yaml). On a different network, reserve an address inside the [MetalLB pool](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/metallb/metallb.yaml) but outside DHCP allocation. Update the pool, Service address and LAN DNS together.
+
+Traefik redirects HTTP to HTTPS on `websecure`. During the TLS handshake, the browser sends the hostname via SNI so Traefik can select the wildcard certificate. Only after that handshake does Traefik match the HTTP `Host` rule and forward the request to the [Jellyfin Service](https://github.com/chaitanya2692/my-homelab/blob/main/base/htpc/jellyfin/service.yaml) over **HTTP on port 8096**.
+
+!!! warning "The client verifies Traefik, not the backend"
+    TLS ends at Traefik for Jellyfin. Even for HTTPS backends, `serversTransport.insecureSkipVerify=true` disables upstream certificate verification on Traefik's default transport.
+
+### Checking the certificate Traefik serves
+
+I start with the hostname, not the Kubernetes objects. This checks the chain and hostname against the local trust store and prints the leaf certificate's issuer, validity and covered names.
 
 ```sh
 host=jellyfin.my-homelab.party
 getent ahostsv4 "$host"
 kubectl -n infra get svc -l app.kubernetes.io/name=traefik
-kubectl -n htpc get ingressroute ingressroute-external
-kubectl -n htpc get endpointslices -l kubernetes.io/service-name=jellyfin
-kubectl -n htpc get pods -l run=jellyfin -o wide
+openssl s_client -connect "$host:443" -servername "$host" -verify_hostname "$host" -verify_return_error </dev/null |
+  openssl x509 -noout -issuer -dates -ext subjectAltName
 ```
 
-Compare the DNS answer with the LoadBalancer's external address. If they differ, try `curl -I --resolve "$host:443:$vip" "https://$host/"` with `vip` set to the observed address. This bypasses DNS while keeping the HTTP host and TLS server name intact. If only that works, start at DNS. If the Service has no ready endpoints, compare the selector to the pod labels and readiness. Neither a LAN success nor the name `ingressroute-external` proves that public DNS, firewall rules or WAN forwarding work.
+If DNS disagrees with Traefik's `EXTERNAL-IP`, set `vip` to that LAN address and try `curl -I --resolve "$host:443:$vip" "https://$host/"`. This bypasses DNS without changing the name the client verifies.
 
-## :lucide-shield-check: Who gets through { #who-gets-through }
+If the certificate is wrong or expired, trace it from issuance to the route without printing any private keys:
 
-Try the same request with the Radarr hostname. Same address. Same wildcard certificate. Different answer, by design.
+```sh
+kubectl get clusterissuer letsencrypt-issuer
+kubectl -n infra describe certificate cluster-certificate
+kubectl -n infra get orders.acme.cert-manager.io,challenges.acme.cert-manager.io
+kubectl -n htpc get ingressroute ingressroute-external -o jsonpath='{.spec.tls.secretName}'
+kubectl -n infra get secret production-certificate-secret -o name
+kubectl -n htpc get secret production-certificate-secret -o name
+```
 
-These are host prefixes under `my-homelab.party`. The rules come from [HTPC](https://github.com/chaitanya2692/my-homelab/blob/main/base/htpc/ingress-route.yaml), [infra](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/ingress-route.yaml), [utils](https://github.com/chaitanya2692/my-homelab/blob/main/base/utils/ingress-route.yaml), [monitoring](https://github.com/chaitanya2692/my-homelab/blob/main/base/monitoring/ingress-route.yaml) and [Argo CD](https://github.com/chaitanya2692/my-homelab/blob/main/argocd/values.yaml).
+- **Challenge pending:** inspect the Challenge's `Reason` and check `dig @1.1.1.1 TXT _acme-challenge.my-homelab.party` while validation is in progress. cert-manager cleans up the TXT record afterward.
+- **Certificate ready, wrong certificate served:** compare the route's Secret name with the Certificate's `spec.secretName` and check that Reflector created the copy in `htpc`.
+- **TLS succeeds, request fails:** check route middleware and app sign-in for an access denial. For an unavailable backend, check `kubectl -n htpc get endpointslices -l kubernetes.io/service-name=jellyfin` for ready endpoints.
+
+## :lucide-shield-check: What the certificate doesn't control { #who-gets-through }
+
+The same wildcard certificate works for every host below. Access rules are separate. Jellyfin's [HTPC route](https://github.com/chaitanya2692/my-homelab/blob/main/base/htpc/ingress-route.yaml) is still named `ingressroute-external` and lacks the `local-only` middleware. Its internal-only intent depends on the network edge keeping Traefik unreachable from the internet.
+
+These are host prefixes under `my-homelab.party`. The other routes live in [infra](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/ingress-route.yaml), [utils](https://github.com/chaitanya2692/my-homelab/blob/main/base/utils/ingress-route.yaml), [monitoring](https://github.com/chaitanya2692/my-homelab/blob/main/base/monitoring/ingress-route.yaml) and [Argo CD](https://github.com/chaitanya2692/my-homelab/blob/main/argocd/values.yaml).
 
 | Host | Namespace / backend | Middleware |
 | --- | --- | --- |
@@ -62,42 +111,6 @@ These are host prefixes under `my-homelab.party`. The rules come from [HTPC](htt
 | `grafana` | `monitoring/grafana:80` | `local-only` |
 | `prometheus` | `monitoring/prometheus-prometheus:9090` | `local-only`, `homelab-auth` |
 
-Nextcloud adds `nextcloud-forwarded-headers`, `nextcloud-securityheaders`, `nextcloud-redirectregex1`, `nextcloud-redirectregex2` and `nextcloud-compress`, in that order. The recipes backend uses a named Service port. Traefik allows cross-namespace references, which is why routes in `utils` can reuse middleware from `infra`.
-
-- **Source:** [`local-only`](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/traefik/local-only.yaml) checks RFC1918 private source ranges. A proxy connecting from an allowed address can change the trust boundary. Check the source Traefik actually sees.
-- **Identity:** [`homelab-auth`](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/traefik/secret/middleware.yaml) adds HTTP basic authentication on two routes. App sign-in is separate. Removing `local-only` from Jellyfin doesn't sign anybody in.
-- **Pod ingress:** [HTPC policies](https://github.com/chaitanya2692/my-homelab/blob/main/base/htpc/network-policy.yaml) start with default deny. They admit other `htpc` pods, `app.kubernetes.io/name: traefik` in `infra`, and `app.kubernetes.io/name: prometheus` in `monitoring`. Each paired pod and namespace selector must match the same peer. Enforcement depends on the network implementation; these rules don't cover every namespace.
-
-!!! warning "HTTPS ends at the edge for Jellyfin"
-    Traefik forwards to Jellyfin's HTTP port. Even for HTTPS backends, the checked-in `serversTransport.insecureSkipVerify=true` disables upstream certificate verification on the default transport. The browser's lock says nothing about that hop.
-
-## :lucide-lock: How TLS reaches each route { #how-tls-reaches-each-route }
-
-How does a LAN-only service get a public certificate? Let's Encrypt needs proof of control over the DNS name. It doesn't need to log into my Grafana.
-
-1. cert-manager uses the [ClusterIssuer](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/cert-manager/issuers/cluster-issuer.yaml) to present a DNS-01 challenge via Cloudflare. The solver needs a working token and permission to update the zone's TXT records.
-2. The [Certificate](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/cert-manager/certificates/certificate.yaml) requests `*.my-homelab.party`. After issuance, cert-manager writes a TLS Secret in `infra`. That wildcard covers one subdomain level, not the apex.
-3. Reflector annotations allow automatic reflection across `argocd`, `htpc`, `infra`, `utils` and `monitoring`. Check for a copy in the route's namespace. Each route references a local Secret, not a file on the Traefik host.
-
-| Environment | Issuer and certificate | Internal and external routes |
-| --- | --- | --- |
-| Staging | [Staging ACME](https://github.com/chaitanya2692/my-homelab/blob/main/overlays/environment/staging-infra/kustomization.yaml) writes `staging-certificate-secret` | [Ingress patch](https://github.com/chaitanya2692/my-homelab/blob/main/overlays/environment/staging-ingress/kustomization.yaml) reads `staging-certificate-secret` |
-| Production | [Production ACME](https://github.com/chaitanya2692/my-homelab/blob/main/overlays/environment/production-infra/kustomization.yaml) writes `production-certificate-secret` | [Ingress patch](https://github.com/chaitanya2692/my-homelab/blob/main/overlays/environment/production-ingress/kustomization.yaml) reads `production-certificate-secret` |
-
-All five overlays select production ingress; `infra` also selects production infra. Change only the issuer side and `ingressroute-internal` and `ingressroute-external` can keep reading an old production Secret while a perfectly healthy staging certificate renews elsewhere. Staging certificates aren't publicly trusted.
-
-**Wrong certificate?** Inspect what the client receives and compare it with the requested issuer, readiness, route reference and reflected Secret name. No Secret contents needed.
-
-```sh
-openssl s_client -connect "$host:443" -servername "$host" </dev/null 2>/dev/null |
-  openssl x509 -noout -issuer -dates -ext subjectAltName
-kubectl get clusterissuer letsencrypt-issuer
-kubectl -n infra get certificate cluster-certificate
-kubectl -n infra get orders.acme.cert-manager.io,challenges.acme.cert-manager.io
-kubectl -n htpc get ingressroute ingressroute-external -o jsonpath='{.spec.tls.secretName}'
-kubectl -n htpc get secret production-certificate-secret -o name
-```
-
-If issuance stalls, start with the challenge and DNS propagation. If the right certificate arrives but access is denied, check middleware and then application auth. If Traefik accepts the host but can't serve the backend, go back to the Service port and ready endpoints.
+[`local-only`](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/traefik/local-only.yaml) checks the source IP against private RFC1918 ranges. [`homelab-auth`](https://github.com/chaitanya2692/my-homelab/blob/main/base/infra/traefik/secret/middleware.yaml) adds HTTP basic authentication. Neither changes which certificate Traefik presents.
 
 **Next question:** who installs the controllers that make those objects mean anything? [Could I build it twice?](rebuild.md) · [System map](../guide/system.md)
