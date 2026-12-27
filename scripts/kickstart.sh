@@ -48,7 +48,8 @@ yq 'select(.kind != "CustomResourceDefinition" and .kind != "ApplicationSet")' i
     kubectl apply --server-side -n argocd -f -
 
 # Wait for workloads, not the completed Redis init Job, before handing off to GitOps.
-kubectl -n argocd rollout status deployment,statefulset --timeout=300s
+kubectl -n argocd rollout status deployment --all --timeout=300s
+kubectl -n argocd rollout status statefulset --all --timeout=300s
 yq 'select(.kind == "ApplicationSet")' install_argocd.yaml | kubectl apply --server-side -n argocd -f -
 
 echo "----------------------------------------------------"
