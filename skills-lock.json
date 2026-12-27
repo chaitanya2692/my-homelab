@@ -48,13 +48,6 @@
       "skillPath": "skills/ponytail-review/SKILL.md",
       "source": "DietrichGebert/ponytail",
       "sourceType": "github"
-    },
-    "ponytail-task-to-pr": {
-      "commit": "c01848810e995f356b91dfcf5d1d24fa8c5dda67",
-      "computedHash": "5a84266856443249609b9901f30fc5e9c9c9dfc8b00769e2aec54026c88766ba",
-      "skillPath": "skills/ponytail-task-to-pr/SKILL.md",
-      "source": "DietrichGebert/ponytail",
-      "sourceType": "github"
     }
   },
   "version": 2
