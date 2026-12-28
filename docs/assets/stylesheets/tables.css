@@ -31,22 +31,18 @@
   overflow-wrap: anywhere;
 }
 
-/* Keep the logo column compact across all five service lists. */
-#five-application-groups ~ * table th:first-child {
-  width: 4rem;
+/* Keep service-list columns evenly spaced. */
+#five-application-groups~* table th:first-child {
+  width: auto;
   min-width: 0;
   text-align: center;
 }
 
-#five-application-groups ~ * table th:nth-child(2) {
-  width: 36%;
-}
-
-#five-application-groups ~ * table td {
+#five-application-groups~* table td {
   vertical-align: middle;
 }
 
-#five-application-groups ~ * td:first-child img {
+#five-application-groups~* td:first-child img {
   display: block;
   width: 40px;
   height: 40px;
@@ -59,7 +55,7 @@
     padding-inline: .5em;
   }
 
-  #five-application-groups ~ * table th:first-child {
-    width: 3rem;
+  #five-application-groups~* table th:first-child {
+    width: auto;
   }
 }

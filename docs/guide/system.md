@@ -28,49 +28,49 @@ The Ubuntu VM runs Samba and K3s; [Pi-hole LXC](../story/pihole.md#lan-dns) answ
 
 | Logo | Service | Description |
 | ------ | ------ | ------ |
-| <img src="https://k3s.io/img/k3s-logo-light.svg" alt="k3s logo"> | [k3s](https://k3s.io/) | Lightweight Kubernetes |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/argo-cd.svg" alt="ArgoCD logo"> | [ArgoCD](https://argoproj.github.io/cd/) | GitOps Deployment |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/traefik.svg" alt="Traefik logo"> | [Traefik](https://traefik.io/) | Ingress Controller |
-| <img src="https://raw.githubusercontent.com/cert-manager/cert-manager/master/logo/logo.svg" alt="Cert-Manager logo"> | [Cert-Manager](https://cert-manager.io/) | Certificate Management |
-| <img src="https://raw.githubusercontent.com/metallb/metallb/main/website/static/images/logo/metallb-blue.svg" alt="MetalLB logo"> | [MetalLB](https://metallb.universe.tf/) | Load Balancer |
-| <img src="https://avatars.githubusercontent.com/u/34656521" alt="Sealed Secrets logo"> | [Sealed Secrets](https://sealed-secrets.netlify.app/) | GitOps Secret Management |
+| <img src="../assets/images/k3s-logo-light.svg" alt="k3s logo" height="64"> | [k3s](https://k3s.io/) | Lightweight Kubernetes |
+| <img src="../assets/images/argo-cd.svg" alt="ArgoCD logo"> | [ArgoCD](https://argoproj.github.io/cd/) | GitOps Deployment |
+| <img src="../assets/images/traefik.svg" alt="Traefik logo"> | [Traefik](https://traefik.io/) | Ingress Controller |
+| <img src="../assets/images/cert-manager.svg" alt="Cert-Manager logo"> | [Cert-Manager](https://cert-manager.io/) | Certificate Management |
+| <img src="../assets/images/metallb-blue.svg" alt="MetalLB logo"> | [MetalLB](https://metallb.universe.tf/) | Load Balancer |
+| <img src="../assets/images/34656521.png" alt="Sealed Secrets logo"> | [Sealed Secrets](https://sealed-secrets.netlify.app/) | GitOps Secret Management |
 
 ### Observability
 
 | Logo | Service | Description |
 | ------ | ------ | ------ |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/prometheus.svg" alt="Prometheus logo"> | [Prometheus](https://prometheus.io/) | Metrics Collection |
-| <img src="https://raw.githubusercontent.com/grafana/grafana/main/public/img/grafana_icon.svg" alt="Grafana logo"> | [Grafana](https://grafana.com/) | Visualization |
+| <img src="../assets/images/prometheus.svg" alt="Prometheus logo"> | [Prometheus](https://prometheus.io/) | Metrics Collection |
+| <img src="../assets/images/grafana_icon.svg" alt="Grafana logo"> | [Grafana](https://grafana.com/) | Visualization |
 
 ### Personal Cloud
 
 | Logo | Service | Description |
 | ------ | --------- | ------------- |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/nextcloud.svg" alt="Nextcloud logo"> | [Nextcloud](https://nextcloud.com/) | File Sync & Share |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/png/homepage.png" alt="Homepage logo"> | [Homepage](https://gethomepage.dev/) | Service Dashboard |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/immich.svg" alt="Immich logo"> | [Immich](https://immich.app/) | Photo Management |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/tandoor-recipes.svg" alt="Tandoor logo"> | [Tandoor](https://tandoorrecipes.com/) | Recipe Management |
+| <img src="../assets/images/nextcloud.svg" alt="Nextcloud logo"> | [Nextcloud](https://nextcloud.com/) | File Sync & Share |
+| <img src="../assets/images/homepage.png" alt="Homepage logo"> | [Homepage](https://gethomepage.dev/) | Service Dashboard |
+| <img src="../assets/images/immich.svg" alt="Immich logo"> | [Immich](https://immich.app/) | Photo Management |
+| <img src="../assets/images/tandoor-recipes.svg" alt="Tandoor logo"> | [Tandoor](https://tandoorrecipes.com/) | Recipe Management |
 
 ### Media Services
 
 | Logo | Service | Description |
 | ------ | --------- | ------------- |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/jellyfin.svg" alt="Jellyfin logo"> | [Jellyfin](https://jellyfin.org/) | Media Streaming |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/sonarr.svg" alt="Sonarr logo"> | [Sonarr](https://sonarr.tv/) | TV Management |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/radarr.svg" alt="Radarr logo"> | [Radarr](https://radarr.video/) | Movie Management |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/prowlarr.svg" alt="Prowlarr logo"> | [Prowlarr](https://prowlarr.com/) | Index Management |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/qbittorrent.svg" alt="qBittorrent logo"> | [qBittorrent](https://www.qbittorrent.org/) | BitTorrent Client |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/gluetun.svg" alt="Gluetun logo"> | [Gluetun](https://github.com/qdm12/gluetun) | WireGuard VPN for qBittorrent |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/png/flaresolverr.png" alt="FlareSolverr logo"> | [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) | CAPTCHA Solver |
-| <img src="https://raw.githubusercontent.com/thecfu/scraparr/HEAD/.forgejo/assets/logos/scraparr_logo.svg" alt="Scraparr logo"> | [Scraparr](https://github.com/TheCfu/Scraparr) | Metadata Scraper |
+| <img src="../assets/images/jellyfin.svg" alt="Jellyfin logo"> | [Jellyfin](https://jellyfin.org/) | Media Streaming |
+| <img src="../assets/images/sonarr.svg" alt="Sonarr logo"> | [Sonarr](https://sonarr.tv/) | TV Management |
+| <img src="../assets/images/radarr.svg" alt="Radarr logo"> | [Radarr](https://radarr.video/) | Movie Management |
+| <img src="../assets/images/prowlarr.svg" alt="Prowlarr logo"> | [Prowlarr](https://prowlarr.com/) | Index Management |
+| <img src="../assets/images/qbittorrent.svg" alt="qBittorrent logo"> | [qBittorrent](https://www.qbittorrent.org/) | BitTorrent Client |
+| <img src="../assets/images/gluetun.svg" alt="Gluetun logo"> | [Gluetun](https://github.com/qdm12/gluetun) | WireGuard VPN for qBittorrent |
+| <img src="../assets/images/flaresolverr.png" alt="FlareSolverr logo"> | [FlareSolverr](https://github.com/FlareSolverr/FlareSolverr) | CAPTCHA Solver |
+| <img src="../assets/images/scraparr_logo.svg" alt="Scraparr logo"> | [Scraparr](https://github.com/TheCfu/Scraparr) | Metadata Scraper |
 
 ### Data Layer
 
 | Logo | Service | Description |
 | ------ | --------- | ------------- |
-| <img src="https://cloudnative-pg.io/images/hero_image.png" alt="CNPG logo"> | [CloudNativePG](https://cloudnative-pg.io/) | PostgreSQL Operator |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/valkey.svg" alt="Valkey logo"> | [Valkey](https://valkey.io/) | (Immich) Caching Layer |
-| <img src="https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/redis.svg" alt="Redis logo"> | [Redis](https://redis.io/) | (General) Caching Layer |
+| <img src="../assets/images/hero_image.png" alt="CNPG logo"> | [CloudNativePG](https://cloudnative-pg.io/) | PostgreSQL Operator |
+| <img src="../assets/images/valkey.svg" alt="Valkey logo"> | [Valkey](https://valkey.io/) | (Immich) Caching Layer |
+| <img src="../assets/images/redis.svg" alt="Redis logo"> | [Redis](https://redis.io/) | (General) Caching Layer |
 
 ## :lucide-settings: Environment components { #environment-components }
 
