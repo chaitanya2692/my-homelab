@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: searxng-settings
+data:
+  settings.yml: |
+    use_default_settings: true
+    search:
+      default_lang: sv-SE
+      formats:
+        - html
+        - json
+    server:
+      public_instance: false
+      limiter: false
