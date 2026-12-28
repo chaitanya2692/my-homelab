@@ -14,11 +14,14 @@ config:
       fill: transparent !important;
       stroke: none !important;
     }
-    /* Break the line behind the text. Only DNS sits outside the smart home. */
+    /* Break the line behind the text. */
     .edgeLabel .labelBkg {
       background: color-mix(in srgb, #0284c7 16%, var(--md-default-bg-color)) !important;
     }
     .edgeLabel [data-id="dns"] .labelBkg {
+      background: var(--md-default-bg-color) !important;
+    }
+    .edgeLabel [data-id="samba"] .labelBkg {
       background: var(--md-default-bg-color) !important;
     }
     .image-shape, .image-shape rect, .image-shape .labelBkg {
@@ -43,7 +46,7 @@ config:
       fill: var(--md-typeset-color) !important;
     }
 accTitle: Homelab architecture
-accDescr: The Dell OptiPlex runs Proxmox VE with a Pi-hole LXC, Ubuntu VM, and Home Assistant OS VM; Ubuntu runs K3s. Kodi reaches Ubuntu over Samba and uses Pi-hole for DNS. Home Assistant connects to Shelly relays only by Wi-Fi, Aqara motion sensing by Nordic Thread through the Matter Server and OpenThread Border Router, and IKEA lights, Philips Hue switches, and a Philips Hue motion sensor by Zigbee through SkyConnect, Zigbee2MQTT, and Mosquitto. Argo CD reconciles five application groups. Media workloads share storage, applications use separate PostgreSQL and cache services, and Prometheus collects metrics for Grafana.
+accDescr: The Dell OptiPlex runs Proxmox VE with a Pi-hole LXC, Ubuntu VM, and Home Assistant OS VM; Ubuntu runs K3s. CoreELEC reaches Ubuntu over Samba and uses Pi-hole for DNS. Home Assistant connects to Shelly relays only by Wi-Fi, Aqara motion sensing by Nordic Thread through the Matter Server and OpenThread Border Router, and IKEA lights, Philips Hue switches, and a Philips Hue motion sensor by Zigbee through SkyConnect, Zigbee2MQTT, and Mosquitto. Argo CD reconciles five application groups. Media workloads share storage, applications use separate PostgreSQL and cache services, and Prometheus collects metrics for Grafana.
 ---
 flowchart TB
   subgraph lan["LAN"]
@@ -139,6 +142,7 @@ flowchart TB
   pve --> ubuntu
   ubuntu --> k3s
   coreelec --> homatics
+  coreelec samba@-->|Sambashare| ubuntu
   homatics --> samsung --> lgtv
   homatics dns@-.->|DNS| pihole
   ha <--> |Zigbee| sky
@@ -173,6 +177,8 @@ flowchart TB
   radarr --> htpcpvc
   qbittorrent --> htpcpvc
   jellyfin --> htpcpvc
+  prowlarr --> htpcpvc
+  flaresolverr --> htpcpvc
   scraparr -.-> prowlarr
 
   immich --> immichml
