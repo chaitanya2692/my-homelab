@@ -26,10 +26,10 @@ The Shelly relays provide a fallback way to operate the connected lights without
 
 ## :lucide-sun-moon: Lights and playback { #lights-and-playback }
 
-One enabled automation watches the LG webOS media player entering `playing`. It checks that the sun is below the horizon and that an IKEA light group is bright enough, then requests a gradual dim to 10%. The brightness condition reads the raw brightness value, not a percentage. A retained trace stopped at that condition, so it shows a skipped action—not a broken automation. This is a conditional response to that media-player state, not a claim that Kodi over HDMI or Jellyfin triggers it, or that lights restore on pause.
+One enabled automation watches the LG webOS media player entering `playing`. It checks that the sun is below the horizon and that an IKEA light group is bright enough, then requests a gradual dim to 10%. The brightness condition reads the raw brightness value, not a percentage. A retained trace stopped at that condition, so it shows a skipped action—not a broken automation. This is a conditional response to that media-player state, not a claim that CoreELEC over HDMI or Jellyfin triggers it, or that lights restore on pause.
 
 A separate Aqara automation turns on a different IKEA Zigbee group when the motion sensor reports occupancy and illuminance is low. When occupancy clears, it requests a fade off without the same brightness check. Retained traces reached both action branches. In both cases, Home Assistant hands an event across protocols—from Matter/Thread sensing to Zigbee lighting—but an automation action is a request, not proof the bulb physically changed state.
 
-This lighting rule doesn't change the media route: Kodi still reads the file over SMB. [Which streams changed?](playback.md#which-streams-changed)
+This lighting rule doesn't change the media route: CoreELEC still reads the file over SMB. [Which streams changed?](playback.md#which-streams-changed)
 
 **Next question:** A name can resolve without making the browser trust its certificate. [How does Jellyfin get HTTPS on my LAN?](network.md) · [System map](../guide/system.md#homelab-architecture)

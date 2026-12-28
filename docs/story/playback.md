@@ -6,11 +6,11 @@ description: The path from a movie library to the screen, and why direct play ma
 
 Suppose I pick the lossless track, hit Play, and get sound. Did I get the track I picked?
 
-I have to check the track in the file, what Kodi sends over HDMI and what the soundbar receives. The server just hands over the bytes.
+I have to check the track in the file, what CoreELEC sends over HDMI and what the soundbar receives. The server just hands over the bytes.
 
 My [first media commit](https://github.com/chaitanya2692/my-homelab/commit/bb905083cdf72a6f4e0dfb90fca8a0b2dd9ffd1f) already had Emby and Transmission on K3s. Later in March 2024 I replaced Emby with Jellyfin in [PR #8](https://github.com/chaitanya2692/my-homelab/pull/8). By December 2025 I was writing down which HDMI socket to use in [PR #328](https://github.com/chaitanya2692/my-homelab/pull/328).
 
-Here's the part you wouldn't guess from the Kubernetes manifests. **Kodi runs on a separate Homatics Box.** It reads movies and series directly from the Ubuntu filesystem over a Samba share. The request goes from Kodi through the LAN router to the Dell OptiPlex. Neither Jellyfin nor Traefik is involved.
+Here's the part you wouldn't guess from the Kubernetes manifests. **CoreELEC runs on a separate Homatics Box.** It reads movies and series directly from the Ubuntu filesystem over a Samba share. The request goes from CoreELEC through the LAN router to the Dell OptiPlex. Neither Jellyfin nor Traefik is involved.
 
 So how does the file get there?
 
@@ -33,7 +33,7 @@ flowchart TD
   E --> V["/data/media/tv"]
   L --> U["Ubuntu filesystem on the Dell OptiPlex"]
   V --> U
-  K["Kodi on the Homatics Box"] -->|SMB| A["LAN router"]
+  K["CoreELEC on the Homatics Box"] -->|SMB| A["LAN router"]
   A --> D["Samba on Ubuntu"]
   D --> U
 ```
@@ -58,17 +58,17 @@ The first three programs mount the claim's `data` subpath at `/data`. Radarr and
 1. In qBittorrent, inspect the completed file's full path and category. Compare them with Radarr's download client settings. For TV, check the `tv-sonarr` category and path against Sonarr instead.
 2. In Radarr's Activity queue and history, look for an import error. Can its user read the reported file and write the movie root? A path like `/downloads` inside one container won't suddenly mean `/data/torrents/radarr` inside another.
 3. Check the actual imported name under `/data/media/movies`, including title and year. For TV, check the season and episode naming under `/data/media/tv`. Match any external subtitle's basename to the renamed file; a subtitle language suffix can identify the track. The manifests don't fetch subtitles for me.
-4. Browse the Samba share in Kodi's **Videos → Files**. If the file is missing there, check the exported directory and read permissions on Ubuntu. If it opens there but doesn't appear in the library, check the source's content type and rescan it in Kodi.
+4. Browse the Samba share in CoreELEC's **Videos → Files**. If the file is missing there, check the exported directory and read permissions on Ubuntu. If it opens there but doesn't appear in the library, check the source's content type and rescan it in CoreELEC.
 
 qBittorrent and Gluetun are containers in the same pod, sharing the pod network namespace. The downloader's network path is intended to use Gluetun's WireGuard tunnel; the pod mounts `/dev/net/tun` and grants `NET_ADMIN` to Gluetun. The Web UI is exposed on port `8080`. The namespace's [`NetworkPolicy`](https://github.com/chaitanya2692/my-homelab/blob/main/base/htpc/network-policy.yaml) allows egress for the Gluetun-labeled pod to let tunnel setup occur, but that broad allow rule does not itself enforce tunnel use or prove the tunnel is connected. Keep that distinction when diagnosing connectivity.
 
 ## :lucide-audio-lines: Which streams changed { #which-streams-changed }
 
-Samba serves the file as stored. Kodi selects the tracks, renders subtitles and either decodes the audio or passes the bitstream to the soundbar. I can switch tracks without asking the Dell to transcode anything.
+Samba serves the file as stored. CoreELEC selects the tracks, renders subtitles and either decodes the audio or passes the bitstream to the soundbar. I can switch tracks without asking the Dell to transcode anything.
 
 ### Separate case: playback in Jellyfin
 
-When troubleshooting a Jellyfin client, I use Jellyfin's [playback modes](https://jellyfin.org/docs/general/post-install/transcoding/#types-of-transcoding). None of these modes describes Kodi reading a file over SMB.
+When troubleshooting a Jellyfin client, I use Jellyfin's [playback modes](https://jellyfin.org/docs/general/post-install/transcoding/#types-of-transcoding). None of these modes describes CoreELEC reading a file over SMB.
 
 | Mode | What the server sends |
 | --- | --- |
@@ -79,7 +79,7 @@ When troubleshooting a Jellyfin client, I use Jellyfin's [playback modes](https:
 
 Audio passthrough is a separate client/output behavior: the player can pass a supported encoded audio bitstream downstream for the soundbar to decode. A server may still direct-play video while the client decodes audio, or Jellyfin may transcode audio because the client or delivery path cannot accept it. GPU acceleration concerns server-side video processing; it does not make the receiver support another audio format.
 
-Subtitle burn-in can force video transcoding when the client cannot render the subtitle format itself. Bitrate limits and unsupported codecs or containers can also change the delivery mode. HDR tone mapping is another video-processing step when HDR content must be converted for an SDR display; whether it is needed depends on the display and client path. The GPU path is separate from Kodi's SMB playback; the next section explains how Jellyfin gets device access.
+Subtitle burn-in can force video transcoding when the client cannot render the subtitle format itself. Bitrate limits and unsupported codecs or containers can also change the delivery mode. HDR tone mapping is another video-processing step when HDR content must be converted for an SDR display; whether it is needed depends on the display and client path. The GPU path is separate from CoreELEC's SMB playback; the next section explains how Jellyfin gets device access.
 
 ## :lucide-settings: How Jellyfin gets the GPU { #jellyfin-gpu }
 
@@ -87,7 +87,7 @@ I followed the [strongtz/i915-sriov-dkms tutorial](https://github.com/strongtz/i
 
 The [Jellyfin Deployment](https://github.com/chaitanya2692/my-homelab/blob/main/base/htpc/jellyfin/deployment.yaml) runs privileged and mounts that Ubuntu device through a `hostPath` at the same path using `render-device`. The device mapping makes the render node available to the container; it does not prove that a particular stream uses it. During a transcode, check the Jellyfin playback mode and corresponding FFmpeg log for hardware video processing.
 
-This path does not affect Kodi's SMB playback or HDMI audio passthrough.
+This path does not affect CoreELEC's SMB playback or HDMI audio passthrough.
 
 ## :lucide-tv: Set up the player { #set-up-the-player }
 
@@ -122,9 +122,9 @@ For optimal quality with high-end audio/video formats, a dedicated client setup 
   - Enable SSH for debugging or development (recommended)
 - SSH into the device after it is assigned an IP address and copy the latest release from [avdvbuilds](https://github.com/avdvplus/Builds) in the [update folder](https://wiki.coreelec.org/coreelec:updates#update_by_manual_place_a_update_file) and reboot.
 
-#### Kodi Configuration
+#### CoreELEC Configuration
 
-**Cache Settings** (Settings → Services → [Caching](https://kodi.wiki/view/Settings/Services/Caching))
+**Cache Settings** (Settings → Services → [Caching](https://wiki.coreelec.org/coreelec:settings#caching))
 
 - Turn on expert settings and modify:
   - **Buffer mode**: All network filesystems (optimizes network streaming)
@@ -164,7 +164,7 @@ For optimal quality with high-end audio/video formats, a dedicated client setup 
 
 #### Jellyfin Integration
 
-- Install [Jellyfin](https://jellyfin.org/docs/general/clients/kodi/#embedded-devices-android-tv-firestick-and-other-tv-boxes) and navigate the GUI to add all libraries.
+- Install [Jellyfin](https://jellyfin.org/docs/general/clients/) and navigate the GUI to add all libraries.
 - Shutdown the device. Connect it to Dolby Vision display or soundbar with passthrough capabilities. Ensure a wired LAN connection as well.
 
 **NOTE** - Prefer [sambashare](https://wiki.coreelec.org/coreelec:smb) to reduce complexity.

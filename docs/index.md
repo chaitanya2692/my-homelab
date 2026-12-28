@@ -6,7 +6,7 @@ description: Why a Blu-ray hobby grew into a small Kubernetes homelab.
 
 I wanted to watch a Blu-ray without compressing the movie all over again. So why does this repo have a Kubernetes cluster in it?
 
-A disc player would have saved me an astonishing amount of YAML. I put the services that manage my library on K3s. But when I press Play, Kodi on the Homatics Box reads the file directly from a Samba share on the Ubuntu VM running on Proxmox VE on the Dell OptiPlex.
+A disc player would have saved me an astonishing amount of YAML. I put the services that manage my library on K3s. But when I press Play, CoreELEC on the Homatics Box reads the file directly from a Samba share on the Ubuntu VM running on Proxmox VE on the Dell OptiPlex.
 
 “Uncompressed” here means I don't want to apply another lossy encode to the movie before playback. Blu-ray video is already encoded; the point is to preserve the disc's existing video and audio streams where the client and equipment can play them directly.
 

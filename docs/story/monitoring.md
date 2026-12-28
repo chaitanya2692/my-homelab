@@ -98,6 +98,6 @@ A result depends on the certificate series being scraped; it is a metrics signal
 
 A dashboard definition on disk is not necessarily in the included list: MetalLB and FlareSolverr, for example, are not entries in that Kustomization. Prometheus is configured as one replica with `retention: 0s`, `retentionSize: 10GB`, and a 10 GiB storage request. The `0s` duration means there is no configured time-based retention; the size cap is separate, so the history length is not a fixed number of days. Metrics are selected measurements, not application or container logs. Alertmanager is disabled here, including its alert rules and `Watchdog`; a graph should not be mistaken for an alerting guarantee.
 
-Back on the couch, Jellyfin's CPU graph tells me nothing about Kodi playback. The Homatics Box reads the file over SMB. To find out whether Kodi decoded the audio to PCM, I check the input format on the soundbar.
+Back on the couch, Jellyfin's CPU graph tells me nothing about CoreELEC playback. The Homatics Box reads the file over SMB. To find out whether CoreELEC decoded the audio to PCM, I check the input format on the soundbar.
 
 **One last question:** what actually reached the soundbar? [Replay the same scene and check the receiver](playback.md#verify-playback). · [Operations quick checks](../guide/operations.md)

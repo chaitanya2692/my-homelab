@@ -14,11 +14,14 @@ config:
       fill: transparent !important;
       stroke: none !important;
     }
-    /* Break the line behind the text. Only DNS sits outside the smart home. */
+    /* Break the line behind the text. */
     .edgeLabel .labelBkg {
       background: color-mix(in srgb, #0284c7 16%, var(--md-default-bg-color)) !important;
     }
     .edgeLabel [data-id="dns"] .labelBkg {
+      background: var(--md-default-bg-color) !important;
+    }
+    .edgeLabel [data-id="samba"] .labelBkg {
       background: var(--md-default-bg-color) !important;
     }
     .image-shape, .image-shape rect, .image-shape .labelBkg {
@@ -43,113 +46,112 @@ config:
       fill: var(--md-typeset-color) !important;
     }
 accTitle: Homelab architecture
-accDescr: The Dell OptiPlex runs Proxmox VE with a Pi-hole LXC, Ubuntu VM, and Home Assistant OS VM; Ubuntu runs K3s. Kodi reaches Ubuntu over Samba and uses Pi-hole for DNS. Home Assistant connects to Shelly relays only by Wi-Fi, Aqara motion sensing by Nordic Thread through the Matter Server and OpenThread Border Router, and IKEA lights, Philips Hue switches, and a Philips Hue motion sensor by Zigbee through SkyConnect, Zigbee2MQTT, and Mosquitto. Argo CD reconciles five application groups. Media workloads share storage, applications use separate PostgreSQL and cache services, and Prometheus collects metrics for Grafana.
+accDescr: The Dell OptiPlex runs Proxmox VE with a Pi-hole LXC, Ubuntu VM, and Home Assistant OS VM; Ubuntu runs K3s. CoreELEC reaches Ubuntu over Samba and uses Pi-hole for DNS. Home Assistant connects to Shelly relays only by Wi-Fi, Aqara motion sensing by Nordic Thread through the Matter Server and OpenThread Border Router, and IKEA lights, Philips Hue switches, and a Philips Hue motion sensor by Zigbee through SkyConnect, Zigbee2MQTT, and Mosquitto. Argo CD reconciles five application groups. Media workloads share storage, applications use separate PostgreSQL and cache services, and Prometheus collects metrics for Grafana.
 ---
 flowchart TB
   subgraph lan["LAN"]
-    router@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/router.svg", label: "LAN router", pos: "b", h: 40, constraint: "on" }
-    dell@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/dell.svg", label: "Dell OptiPlex", pos: "b", h: 40, constraint: "on" }
-    pve@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/proxmox.svg", label: "Proxmox VE", pos: "b", h: 40, constraint: "on" }
-    pihole@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/pi-hole.svg", label: "Pi-hole LXC", pos: "b", h: 40, constraint: "on" }
-    ubuntu@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/ubuntu-linux.svg", label: "Ubuntu VM", pos: "b", h: 40, constraint: "on" }
+    router@{ img: "../../assets/images/router.svg", label: "LAN router", pos: "b", h: 40, constraint: "on" }
+    dell@{ img: "../../assets/images/dell.svg", label: "Dell OptiPlex", pos: "b", h: 40, constraint: "on" }
+    pve@{ img: "../../assets/images/proxmox.svg", label: "Proxmox VE", pos: "b", h: 40, constraint: "on" }
+    pihole@{ img: "../../assets/images/pi-hole.svg", label: "Pi-hole LXC", pos: "b", h: 40, constraint: "on" }
+    ubuntu@{ img: "../../assets/images/ubuntu-linux.svg", label: "Ubuntu VM", pos: "b", h: 40, constraint: "on" }
   end
 
-  subgraph playback["Homatics Box"]
-    coreelec@{ img: "https://coreelec.org/images/apple-touch-icon.png", label: "CoreELEC", pos: "b", h: 40, constraint: "on" }
-    kodi@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/kodi.svg", label: "Kodi", pos: "b", h: 40, constraint: "on" }
-    samsung@{ img: "https://cdn.simpleicons.org/samsung", label: "Samsung soundbar", pos: "b", h: 40, constraint: "on" }
-    lgtv@{ img: "https://cdn.simpleicons.org/lg", label: "LG TV", pos: "b", h: 40, constraint: "on" }
+  subgraph playback["Home Theater"]
+    coreelec@{ img: "../../assets/images/coreelec.png", label: "CoreELEC", pos: "b", h: 40, constraint: "on" }
+    homatics@{ img: "../../assets/images/homatics.png", label: "Homatics Box 4K", pos: "b", h: 40, constraint: "on" }
+    samsung@{ img: "../../assets/images/samsung.svg", label: "Samsung soundbar", pos: "b", h: 20, constraint: "on" }
+    lgtv@{ img: "../../assets/images/lg.svg", label: "LG TV", pos: "b", h: 40, constraint: "on" }
   end
 
   subgraph smarthome["Smart home"]
-    ha@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/home-assistant.svg", label: "Home Assistant OS VM", pos: "b", h: 40, constraint: "on" }
-    mqtt@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/mqtt.svg", label: "Mosquitto", pos: "b", h: 40, constraint: "on" }
-    zigbee@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/zigbee2mqtt.svg", label: "Zigbee2MQTT", pos: "b", h: 40, constraint: "on" }
-    sky["SkyConnect"]
-    ikea@{ img: "https://www.ikea.com/global/assets/logos/brand/ikea.svg", label: "IKEA", pos: "b", h: 24, constraint: "on" }
-    hue["Philips Hue switches"]
-    hueMotion["Philips Hue motion sensor"]
-    shelly@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/shelly.svg", label: "Shelly relays", pos: "b", h: 40, constraint: "on" }
-    matter["Matter Server"]
-    openthread@{ img: "https://raw.githubusercontent.com/openthread/openthread/HEAD/doc/images/openthread_logo.png", label: "OpenThread Border Router", pos: "b", h: 40, constraint: "on" }
-    aqara@{ img: "https://www.aqara.com/wp-content/uploads/2023/03/aqara_logo.svg", label: "Aqara motion sensor", pos: "b", h: 24, constraint: "on" }
+    ha@{ img: "../../assets/images/home-assistant.svg", label: "Home Assistant OS VM", pos: "b", h: 40, constraint: "on" }
+
+    zigbee@{ img: "../../assets/images/zigbee2mqtt.svg", label: "Zigbee2MQTT", pos: "b", h: 40, constraint: "on" }
+    sky@{ img: "../../assets/images/zbt1.png", label: "Home Assistant ZBT-1 Dongle", pos: "b", h: 40, constraint: "on" }
+    ikea@{ img: "../../assets/images/ikea.svg", label: "IKEA", pos: "b", h: 24, constraint: "on" }
+    hue@{ img: "../../assets/images/philips-hue.svg", label: "Philips Hue switches", pos: "b", h: 40, constraint: "on" }
+    hueMotion@{ img: "../../assets/images/philips-hue.svg", label: "Philips Hue motion sensor", pos: "b", h: 40, constraint: "on" }
+    shelly@{ img: "../../assets/images/shelly.svg", label: "Shelly relays", pos: "b", h: 40, constraint: "on" }
+    nordic@{ img: "../../assets/images/nordic.svg", label: "Nordic Semiconductor", pos: "b", h: 40, constraint: "on"}
+    aqara@{ img: "../../assets/images/aqara.svg", label: "Aqara motion sensor", pos: "b", h: 24, constraint: "on" }
   end
 
-  internet@{ img: "https://api.iconify.design/mdi/cloud.svg?color=%233b91df", label: "Internet", pos: "b", h: 40, constraint: "on" }
-  github@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/github.svg", label: "GitHub", pos: "b", h: 40, constraint: "on" }
+  internet@{ img: "../../assets/images/cloud.svg", label: "Internet", pos: "b", h: 40, constraint: "on" }
+  github@{ img: "../../assets/images/github.svg", label: "GitHub", pos: "b", h: 40, constraint: "on" }
 
   subgraph cluster["K3s"]
-    k3s@{ img: "https://k3s.io/img/k3s-logo-light.svg", label: "K3s", pos: "b", h: 40, constraint: "on" }
+    k3s@{ img: "../../assets/images/k3s-logo-light.svg", label: "K3s", pos: "b", h: 40, constraint: "on" }
 
     subgraph argocd_group["argocd"]
-      argocd@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/argo-cd.svg", label: "Argo CD", pos: "b", h: 40, constraint: "on" }
-      argoredis@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/redis.svg", label: "Argo CD Redis", pos: "b", h: 40, constraint: "on" }
+      argocd@{ img: "../../assets/images/argo-cd.svg", label: "Argo CD", pos: "b", h: 40, constraint: "on" }
+      argoredis@{ img: "../../assets/images/redis.svg", label: "Argo CD Redis", pos: "b", h: 40, constraint: "on" }
     end
 
     subgraph infra["infra"]
-      metallb@{ img: "https://raw.githubusercontent.com/metallb/metallb/main/website/static/images/logo/metallb-blue.svg", label: "MetalLB", pos: "b", h: 40, constraint: "on" }
-      traefik@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/traefik.svg", label: "Traefik", pos: "b", h: 40, constraint: "on" }
-      certmanager@{ img: "https://raw.githubusercontent.com/cert-manager/cert-manager/master/logo/logo.svg", label: "cert-manager", pos: "b", h: 40, constraint: "on" }
-      letsencrypt@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/lets-encrypt.svg", label: "Let's Encrypt", pos: "b", h: 24, constraint: "on" }
-      cloudflare@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/cloudflare.svg", label: "Cloudflare", pos: "b", h: 40, constraint: "on" }
-      reflector@{ img: "https://raw.githubusercontent.com/emberstack/kubernetes-reflector/HEAD/assets/helm_icon.png", label: "Reflector", pos: "b", h: 40, constraint: "on" }
-      sealedsecrets@{ img: "https://avatars.githubusercontent.com/u/34656521", label: "Sealed Secrets", pos: "b", h: 40, constraint: "on" }
-      localpath@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/rancher.svg", label: "Local Path Provisioner", pos: "b", h: 40, constraint: "on" }
+      metallb@{ img: "../../assets/images/metallb-blue.svg", label: "MetalLB", pos: "b", h: 40, constraint: "on" }
+      traefik@{ img: "../../assets/images/traefik.svg", label: "Traefik", pos: "b", h: 40, constraint: "on" }
+      certmanager@{ img: "../../assets/images/cert-manager.svg", label: "cert-manager", pos: "b", h: 40, constraint: "on" }
+      letsencrypt@{ img: "../../assets/images/lets-encrypt.svg", label: "Let's Encrypt", pos: "b", h: 40, constraint: "on" }
+      cloudflare@{ img: "../../assets/images/cloudflare.svg", label: "Cloudflare", pos: "b", h: 40, constraint: "on" }
+      reflector@{ img: "../../assets/images/helm_icon.png", label: "Reflector", pos: "b", h: 40, constraint: "on" }
+      sealedsecrets@{ img: "../../assets/images/34656521.png", label: "Sealed Secrets", pos: "b", h: 40, constraint: "on" }
+      localpath@{ img: "../../assets/images/rancher.svg", label: "Local Path Provisioner", pos: "b", h: 40, constraint: "on" }
     end
 
     subgraph htpc["htpc"]
-      jellyfin@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/jellyfin.svg", label: "Jellyfin", pos: "b", h: 40, constraint: "on" }
-      sonarr@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/sonarr.svg", label: "Sonarr", pos: "b", h: 40, constraint: "on" }
-      radarr@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/radarr.svg", label: "Radarr", pos: "b", h: 40, constraint: "on" }
-      prowlarr@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/prowlarr.svg", label: "Prowlarr", pos: "b", h: 40, constraint: "on" }
-      flaresolverr@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/png/flaresolverr.png", label: "FlareSolverr", pos: "b", h: 40, constraint: "on" }
-      scraparr@{ img: "https://raw.githubusercontent.com/thecfu/scraparr/HEAD/.forgejo/assets/logos/scraparr_logo.svg", label: "Scraparr", pos: "b", h: 40, constraint: "on" }
+      jellyfin@{ img: "../../assets/images/jellyfin.svg", label: "Jellyfin", pos: "b", h: 40, constraint: "on" }
+      sonarr@{ img: "../../assets/images/sonarr.svg", label: "Sonarr", pos: "b", h: 40, constraint: "on" }
+      radarr@{ img: "../../assets/images/radarr.svg", label: "Radarr", pos: "b", h: 40, constraint: "on" }
+      prowlarr@{ img: "../../assets/images/prowlarr.svg", label: "Prowlarr", pos: "b", h: 40, constraint: "on" }
+      flaresolverr@{ img: "../../assets/images/flaresolverr.png", label: "FlareSolverr", pos: "b", h: 40, constraint: "on" }
+      scraparr@{ img: "../../assets/images/scraparr_logo.svg", label: "Scraparr", pos: "b", h: 40, constraint: "on" }
       subgraph downloadpod["Download pod"]
-        qbittorrent@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/qbittorrent.svg", label: "qBittorrent", pos: "b", h: 40, constraint: "on" }
-        gluetun@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/gluetun.svg", label: "Gluetun", pos: "b", h: 40, constraint: "on" }
+        qbittorrent@{ img: "../../assets/images/qbittorrent.svg", label: "qBittorrent", pos: "b", h: 40, constraint: "on" }
+        gluetun@{ img: "../../assets/images/gluetun.svg", label: "Gluetun", pos: "b", h: 40, constraint: "on" }
       end
-      htpcpvc@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/kubernetes.svg", label: "htpc-pvc", pos: "b", h: 40, constraint: "on" }
+      htpcpvc@{ img: "../../assets/images/kubernetes.svg", label: "htpc-pvc", pos: "b", h: 40, constraint: "on" }
     end
 
     subgraph utils["utils"]
-      homepage@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/png/homepage.png", label: "Homepage", pos: "b", h: 40, constraint: "on" }
-      immich@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/immich.svg", label: "Immich", pos: "b", h: 40, constraint: "on" }
-      immichml@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/immich.svg", label: "Immich ML", pos: "b", h: 40, constraint: "on" }
-      valkey@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/valkey.svg", label: "Valkey", pos: "b", h: 40, constraint: "on" }
-      nextcloud@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/nextcloud.svg", label: "Nextcloud", pos: "b", h: 40, constraint: "on" }
-      nextredis@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/redis.svg", label: "Nextcloud Redis", pos: "b", h: 40, constraint: "on" }
-      tandoor@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/tandoor-recipes.svg", label: "Tandoor", pos: "b", h: 40, constraint: "on" }
-      exporter@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/redis.svg", label: "Redis Exporter", pos: "b", h: 40, constraint: "on" }
-      cnpg@{ img: "https://cloudnative-pg.io/images/hero_image.png", label: "CloudNativePG", pos: "b", h: 40, constraint: "on" }
-      immichdb@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/postgresql.svg", label: "immich", pos: "b", h: 40, constraint: "on" }
-      nextdb@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/postgresql.svg", label: "nextcloud-db", pos: "b", h: 40, constraint: "on" }
-      tandoordb@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/postgresql.svg", label: "tandoor-db", pos: "b", h: 40, constraint: "on" }
+      homepage@{ img: "../../assets/images/homepage.png", label: "Homepage", pos: "b", h: 40, constraint: "on" }
+      immich@{ img: "../../assets/images/immich.svg", label: "Immich", pos: "b", h: 40, constraint: "on" }
+      immichml@{ img: "../../assets/images/immich.svg", label: "Immich ML", pos: "b", h: 40, constraint: "on" }
+      valkey@{ img: "../../assets/images/valkey.svg", label: "Valkey", pos: "b", h: 40, constraint: "on" }
+      nextcloud@{ img: "../../assets/images/nextcloud.svg", label: "Nextcloud", pos: "b", h: 40, constraint: "on" }
+      nextredis@{ img: "../../assets/images/redis.svg", label: "Nextcloud Redis", pos: "b", h: 40, constraint: "on" }
+      tandoor@{ img: "../../assets/images/tandoor-recipes.svg", label: "Tandoor", pos: "b", h: 40, constraint: "on" }
+      exporter@{ img: "../../assets/images/redis.svg", label: "Redis Exporter", pos: "b", h: 40, constraint: "on" }
+      cnpg@{ img: "../../assets/images/hero_image.png", label: "CloudNativePG", pos: "b", h: 40, constraint: "on" }
+      immichdb@{ img: "../../assets/images/postgresql.svg", label: "immich", pos: "b", h: 40, constraint: "on" }
+      nextdb@{ img: "../../assets/images/postgresql.svg", label: "nextcloud-db", pos: "b", h: 40, constraint: "on" }
+      tandoordb@{ img: "../../assets/images/postgresql.svg", label: "tandoor-db", pos: "b", h: 40, constraint: "on" }
     end
 
     subgraph monitoring["monitoring"]
-      prometheus@{ img: "https://raw.githubusercontent.com/homarr-labs/dashboard-icons/refs/heads/main/svg/prometheus.svg", label: "Prometheus", pos: "b", h: 40, constraint: "on" }
-      grafana@{ img: "https://raw.githubusercontent.com/grafana/grafana/main/public/img/grafana_icon.svg", label: "Grafana", pos: "b", h: 40, constraint: "on" }
+      prometheus@{ img: "../../assets/images/prometheus.svg", label: "Prometheus", pos: "b", h: 40, constraint: "on" }
+      grafana@{ img: "../../assets/images/grafana_icon.svg", label: "Grafana", pos: "b", h: 40, constraint: "on" }
     end
   end
 
   router --- internet --- github
-  kodi --> router --> dell
+  homatics --> router --> dell
   dell --> pve
   pve --> pihole
   pve --> ha
   pve --> ubuntu
   ubuntu --> k3s
-  coreelec --> kodi
-  kodi --> samsung --> lgtv
-  kodi dns@-.->|DNS| pihole
-  ha <--> mqtt <--> zigbee
-  zigbee <--> sky["SkyConnect"]
-  sky <-->|Zigbee| ikea
-  sky <-->|Zigbee| hue["Philips Hue switches"]
-  sky <-->|Zigbee| hueMotion["Philips Hue motion sensor"]
-  ha <--> matter["Matter Server"]
-  matter <--> openthread
-  openthread <-->|Nordic · Thread| aqara
+  coreelec --> homatics
+  coreelec samba@-->|Sambashare| ubuntu
+  homatics --> samsung --> lgtv
+  homatics dns@-.->|DNS| pihole
+  ha <--> |Zigbee| sky
+  sky <--> zigbee
+  zigbee <-->|MQTT| ikea
+  zigbee <-->|MQTT| hue["Philips Hue switches"]
+  zigbee <-->|MQTT| hueMotion["Philips Hue motion sensor"]
+  ha <--> |Matter over Thread| nordic["Nordic Semiconductor"]
+  nordic <--> aqara
   ha <-->|Wi-Fi| shelly
 
   github --> argocd
@@ -175,6 +177,8 @@ flowchart TB
   radarr --> htpcpvc
   qbittorrent --> htpcpvc
   jellyfin --> htpcpvc
+  prowlarr --> htpcpvc
+  flaresolverr --> htpcpvc
   scraparr -.-> prowlarr
 
   immich --> immichml
@@ -198,7 +202,7 @@ flowchart TB
   prometheus -.-> tandoordb
 
   style lan fill:#0d9488,stroke:#0d9488
-  style playback fill:#e05270,stroke:#e05270
+  style playback fill:#b8c5d6,stroke:#b8c5d6
   style smarthome fill:#0284c7,stroke:#0284c7
   style cluster fill:#427ee6,stroke:#427ee6
   style argocd_group fill:#eab308,stroke:#ca8a04

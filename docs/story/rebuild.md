@@ -107,7 +107,7 @@ kustomize build overlays/htpc --enable-helm |
 
 The local hooks include YAML and Markdown lint, sealing and gitleaks. In [PR CI](https://github.com/chaitanya2692/my-homelab/blob/main/.github/workflows/push.yml), both linters gate validation. YAML lint also gates TruffleHog. Validation and the secret scan must both pass before `test-build`. On a push to `main`, [merge CI](https://github.com/chaitanya2692/my-homelab/blob/main/.github/workflows/merge.yml) scans the change, builds the site and publishes the Pages artifact.
 
-So if you can read this sentence, did my new Jellyfin request deploy? **No way to tell from this page.** Pages follows `main`. The checked-in ApplicationSet sets `targetRevision: argocd-helm`. Make the reviewed change available on the branch the Application actually tracks, then check reconciliation:
+So if you can read this sentence, did my new Jellyfin request deploy? **No way to tell from this page.** Pages follows `main`. The checked-in ApplicationSet sets `targetRevision: main`. Make the reviewed change available on that branch, then check reconciliation:
 
 ```sh
 kubectl -n argocd get applications
