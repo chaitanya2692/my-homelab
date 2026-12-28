@@ -5,10 +5,9 @@ Movie night, photos, and the answer to “what’s for dinner?” all share one 
 [Take the tour →](https://chaitanya2692.github.io/my-homelab/)
 
 [![Build](https://github.com/chaitanya2692/my-homelab/actions/workflows/merge.yml/badge.svg?branch=main)](https://github.com/chaitanya2692/my-homelab/actions/workflows/merge.yml)
-[![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=github-actions&logoColor=white)](https://github.com/chaitanya2692/my-homelab/actions)
-[![Argo CD](https://img.shields.io/badge/Argo_CD-EF7B4D?style=for-the-badge&logo=argo&logoColor=white)](https://chaitanya2692.github.io/my-homelab/story/rebuild/#the-first-handoff)
-[![Proxmox](https://img.shields.io/badge/Proxmox-E57000?style=for-the-badge&logo=proxmox&logoColor=white)](https://chaitanya2692.github.io/my-homelab/guide/system/#homelab-architecture)
-[![Home Assistant](https://img.shields.io/badge/home%20assistant-%2341BDF5.svg?style=for-the-badge&logo=home-assistant&logoColor=white)](https://chaitanya2692.github.io/my-homelab/story/home-assistant/)
+[![Argo CD](https://img.shields.io/badge/Argo_CD-EF7B4D?style=for-the-badge&logo=argo&logoColor=white)](https://argocd.my-homelab.party/)
+[![Proxmox](https://img.shields.io/badge/Proxmox-E57000?style=for-the-badge&logo=proxmox&logoColor=white)](https://192.168.1.25:8006/)
+[![Home Assistant](https://img.shields.io/badge/home%20assistant-%2341BDF5.svg?style=for-the-badge&logo=home-assistant&logoColor=white)](http://homeassistant.local:8123/)
 
 ## Core Platform
 
