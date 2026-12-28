@@ -141,11 +141,11 @@ flowchart TB
   coreelec --> homatics
   homatics --> samsung --> lgtv
   homatics dns@-.->|DNS| pihole
-  ha <--> |MQTT| zigbee
-  zigbee <--> sky
-  sky <-->|Zigbee| ikea
-  sky <-->|Zigbee| hue["Philips Hue switches"]
-  sky <-->|Zigbee| hueMotion["Philips Hue motion sensor"]
+  ha <--> |Zigbee| sky
+  sky <--> zigbee
+  zigbee <-->|MQTT| ikea
+  zigbee <-->|MQTT| hue["Philips Hue switches"]
+  zigbee <-->|MQTT| hueMotion["Philips Hue motion sensor"]
   ha <--> |Matter over Thread| nordic["Nordic Semiconductor"]
   nordic <--> aqara
   ha <-->|Wi-Fi| shelly
