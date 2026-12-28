@@ -1,14 +1,14 @@
 ---
-description: Troubleshoot Kodi playback over Samba and check Jellyfin's separate web interface.
+description: Troubleshoot CoreELEC playback over Samba and check Jellyfin's separate web interface.
 ---
 
 # 🎞️ Trace a movie
 
-## :lucide-files: Follow the file to Kodi { #follow-the-manifests }
+## :lucide-files: Follow the file to CoreELEC { #follow-the-manifests }
 
 - **Download complete, movie missing?** Compare qBittorrent's category and path with the import history before rescanning. [Follow the file](../story/playback.md#from-search-to-library).
 - **Buffering?** [Compare local and SMB playback](../story/playback.md#verify-playback) on the Homatics Box. Check the LAN connection through the router and the Ubuntu Samba share on the Dell OptiPlex.
-- **Wrong audio or HDR?** Compare [CoreELEC and Kodi settings](../story/playback.md#set-up-the-player), then [test one track at a time](../story/playback.md#verify-playback).
+- **Wrong audio or HDR?** Compare [CoreELEC and CoreELEC settings](../story/playback.md#set-up-the-player), then [test one track at a time](../story/playback.md#verify-playback).
 
 ## :lucide-route: Check the separate Jellyfin web interface { #interpret-the-route }
 
