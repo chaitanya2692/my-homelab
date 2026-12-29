@@ -4,12 +4,16 @@ metadata:
   name: searxng-settings
 data:
   settings.yml: |
-    use_default_settings: true
+    use_default_settings:
+      engines:
+        remove:
+          - ahmia
+          - torch
+          - wikipedia
+          - wikidata
+          - openstreetmap
     search:
       default_lang: sv-SE
       formats:
         - html
         - json
-    server:
-      public_instance: false
-      limiter: false

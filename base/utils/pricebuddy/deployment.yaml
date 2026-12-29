@@ -16,37 +16,29 @@ spec:
     spec:
       securityContext:
         fsGroup: 33
-      initContainers:
-        - name: wait-for-db
-          image: busybox:1.38.0
-          command:
-            - /bin/sh
-            - -c
-            - until nc -z pricebuddy-db-rw 5432; do sleep 5; done
       containers:
         - name: app
-          image: jez500/pricebuddy:v1.0.54
+          image: jez500/pricebuddy:v1.1.7
+          command: ["/bin/bash", "-ec"]
+          args:
+            - |
+              sed -e '/^printenv$/d' -e 's/^php artisan buddy:init-db$/php artisan buddy:init-db --quiet || exit 1/' /start-app.sh > /tmp/pricebuddy-start
+              exec /bin/bash /tmp/pricebuddy-start
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 80
           env:
-            - name: APP_ENV
-              value: production
-            - name: APP_DEBUG
-              value: "false"
             - name: APP_URL
               value: https://pricebuddy.my-homelab.party
             - name: ASSET_URL
               value: https://pricebuddy.my-homelab.party
             - name: SESSION_SECURE_COOKIE
               value: "true"
-            - name: TRUSTED_PROXIES
-              value: "*"
             - name: DB_CONNECTION
               value: pgsql
             - name: DB_HOST
-              value: pricebuddy-db-rw
+              value: pricebuddy-pg-rw
             - name: DB_PORT
               value: "5432"
             - name: DB_DATABASE
@@ -102,6 +94,7 @@ spec:
               cpu: 100m
               memory: 256Mi
             limits:
+              cpu: "1"
               memory: 768Mi
       volumes:
         - name: storage
@@ -142,4 +135,5 @@ spec:
               cpu: 250m
               memory: 512Mi
             limits:
+              cpu: "1"
               memory: 1Gi

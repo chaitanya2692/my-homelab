@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: searxng
-          image: ghcr.io/searxng/searxng:2026.12.26-34c191342@sha256:65fbc80818551d6709ec3e231a4c33fa10fa51102be750fae1cffa0f5d29103b
+          image: ghcr.io/searxng/searxng:2026.12.29-520f91eae
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -31,11 +31,13 @@ spec:
               subPath: settings.yml
               readOnly: true
           readinessProbe:
-            tcpSocket:
+            httpGet:
+              path: /healthz
               port: http
             periodSeconds: 15
           livenessProbe:
-            tcpSocket:
+            httpGet:
+              path: /healthz
               port: http
             periodSeconds: 30
           resources:

@@ -1,9 +1,16 @@
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
 metadata:
-  name: pricebuddy-db
+  name: pricebuddy-pg
 spec:
   instances: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 192Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
   managed:
     roles:
       - name: pricebuddy
