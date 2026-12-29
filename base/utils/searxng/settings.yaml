@@ -17,3 +17,6 @@ data:
       formats:
         - html
         - json
+    hostnames:
+      high_priority:
+        - '(?i)\.se$'

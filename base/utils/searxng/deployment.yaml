@@ -11,6 +11,8 @@ spec:
     metadata:
       labels:
         app.kubernetes.io/name: searxng
+      annotations:
+        homelab.local/search-preference: "sweden-v1"
     spec:
       containers:
         - name: searxng
