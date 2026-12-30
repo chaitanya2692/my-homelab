@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: redis-exporter
-          image: oliver006/redis_exporter:v1.101.0
+          image: oliver006/redis_exporter:v1.101.1
           args:
             - --redis.password-file=/etc/redis-exporter/passwords.json
           env:
