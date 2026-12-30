@@ -1,0 +1,22 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: searxng-settings
+data:
+  settings.yml: |
+    use_default_settings:
+      engines:
+        remove:
+          - ahmia
+          - torch
+          - wikipedia
+          - wikidata
+          - openstreetmap
+    search:
+      default_lang: sv-SE
+      formats:
+        - html
+        - json
+    hostnames:
+      high_priority:
+        - '(?i)\.se$'

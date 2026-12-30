@@ -10,6 +10,8 @@ resources:
   - redis-exporter
   - immich
   - tandoor
+  - pricebuddy
+  - searxng
   - cnpg
   - ingress-route.yaml
   - persistent-volume-claim.yaml

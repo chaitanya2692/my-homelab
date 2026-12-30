@@ -1,0 +1,31 @@
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: pricebuddy-pg
+spec:
+  instances: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 192Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+  managed:
+    roles:
+      - name: pricebuddy
+        login: true
+  bootstrap:
+    initdb:
+      database: pricebuddy
+      owner: pricebuddy
+      secret:
+        name: pricebuddy-credentials
+  storage:
+    storageClass: local-path-utils
+    size: 5Gi
+  backup:
+    retentionPolicy: 30d
+    volumeSnapshot:
+      className: local-path-utils
+      snapshotOwnerReference: cluster
